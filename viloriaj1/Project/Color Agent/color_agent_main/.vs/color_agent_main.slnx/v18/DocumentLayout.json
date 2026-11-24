@@ -3,12 +3,12 @@
   "WorkspaceRootPath": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\ai_agent_module.py||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:ai_agent_module.py||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}"
     }
   ],
   "DocumentGroupContainers": [
@@ -17,18 +17,18 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedHeight": 119,
-          "SelectedChildIndex": 1,
+          "DockedHeight": 210,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "ai_agent_module.py",
               "DocumentMoniker": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\ai_agent_module.py",
               "RelativeDocumentMoniker": "ai_agent_module.py",
               "ToolTip": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\ai_agent_module.py",
               "RelativeToolTip": "ai_agent_module.py",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAIQAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAAACMAAAAQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
               "WhenOpened": "2026-11-16T22:30:13.101Z",
               "IsPinned": true,
@@ -36,13 +36,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "color_agent_main.py",
               "DocumentMoniker": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py",
               "RelativeDocumentMoniker": "color_agent_main.py",
               "ToolTip": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py",
               "RelativeToolTip": "color_agent_main.py",
-              "ViewState": "AgIAADAAAAAAAAAAAAAAAEUAAAAbAAAAAAAAAA==",
+              "ViewState": "AgIAAG8AAAAAAAAAAAAvwCEAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
               "WhenOpened": "2026-11-16T22:30:13.174Z",
               "IsPinned": true,
@@ -55,7 +55,7 @@
           ]
         },
         {
-          "DockedHeight": 57,
+          "DockedHeight": 58,
           "SelectedChildIndex": -1,
           "Children": [
             {
@@ -72,11 +72,11 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:3:0:{08a1bf1d-7967-4afc-8253-1790862ab8c9}"
+              "Name": "ST:2:0:{08a1bf1d-7967-4afc-8253-1790862ab8c9}"
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:2:0:{08a1bf1d-7967-4afc-8253-1790862ab8c9}"
+              "Name": "ST:3:0:{08a1bf1d-7967-4afc-8253-1790862ab8c9}"
             },
             {
               "$type": "Bookmark",

@@ -4,7 +4,7 @@ import ollama
 
 
 class OllamaChat:
-    """Ollama wrapper with casual conversation + bounded local-reference context."""
+    """Agent can have a general conversation and get information only from local folders"""
 
     def __init__(
         self,
@@ -18,9 +18,9 @@ class OllamaChat:
             "For technical or factual Color Science questions, use ONLY the LOCAL "
             "REFERENCE CONTEXT supplied by the application for that question."
         ),
-        max_history_messages=6,
-        num_ctx=8192,
-    ):
+        max_history_messages=6, # Max chat message agent can remember
+        num_ctx=8192, # How much agent can remember at once. About 8192 tokens or about 6,000 words
+        ):
         self.model_name = model_name
         self.system_prompt = system_prompt
         self.max_history_messages = max(2, int(max_history_messages))
