@@ -1,0 +1,17 @@
+[
+  {"track_id": "TRK-001", "type": "song", "title": "Midnight Transit", "artist": "Neon Harbor", "album": "Night Lines", "genre": "Electronic", "year": 2022, "duration": 245, "play_count": 42, "tags": ["focus", "chill", "study"]},
+  {"track_id": "TRK-002", "type": "song", "title": "Paper Planes in Rain", "artist": "Clara Vance", "album": "Quiet Rooms", "genre": "Ambient", "year": 2021, "duration": 310, "play_count": 67, "tags": ["focus", "calm", "instrumental"]},
+  {"track_id": "TRK-003", "type": "song", "title": "Iron Riff", "artist": "The Gravel Kings", "album": "Highway 94", "genre": "Rock", "year": 1994, "duration": 215, "play_count": 88, "tags": ["upbeat", "warm-up", "energetic"]},
+  {"track_id": "TRK-004", "type": "song", "title": "Seattle Drizzle", "artist": "Velvet Static", "album": "Flannel Days", "genre": "Rock", "year": 1996, "duration": 260, "play_count": 54, "tags": ["upbeat", "1990s", "driving"]},
+  {"track_id": "TRK-005", "type": "song", "title": "Solaris Drift", "artist": "Kaito Mori", "album": "Orbital", "genre": "Ambient", "year": 2023, "duration": 290, "play_count": 31, "tags": ["focus", "deep work", "space"]},
+  {"track_id": "TRK-006", "type": "song", "title": "Sprint Tempo", "artist": "Pulse Runner", "album": "Cardio Beats", "genre": "Electronic", "year": 2024, "duration": 195, "play_count": 102, "tags": ["upbeat", "workout", "fast"]},
+  {"track_id": "TRK-007", "type": "song", "title": "Blue Note Cafe", "artist": "Miles Bennett Trio", "album": "Late Espresso", "genre": "Jazz", "year": 2019, "duration": 340, "play_count": 49, "tags": ["focus", "relax", "acoustic"]},
+  {"track_id": "TRK-008", "type": "song", "title": "Garage Anthem", "artist": "Rustbelt", "album": "1998 Sessions", "genre": "Rock", "year": 1998, "duration": 205, "play_count": 73, "tags": ["upbeat", "warm-up", "loud"]},
+  {"track_id": "TRK-009", "type": "song", "title": "Glass Horizon", "artist": "Aether", "album": "Minimalist", "genre": "Ambient", "year": 2020, "duration": 275, "play_count": 61, "tags": ["focus", "piano", "study"]},
+  {"track_id": "TRK-010", "type": "song", "title": "Canyon Echo", "artist": "Mesa Verde", "album": "Red Rock", "genre": "Folk", "year": 2018, "duration": 230, "play_count": 29, "tags": ["calm", "acoustic", "morning"]},
+  {"track_id": "TRK-011", "type": "song", "title": "Turbo Boost", "artist": "Synthwave Kid", "album": "Arcade 84", "genre": "Electronic", "year": 2021, "duration": 220, "play_count": 95, "tags": ["upbeat", "warm-up", "gaming"]},
+  {"track_id": "TRK-012", "type": "song", "title": "Velvet Sunset", "artist": "Luna Sol", "album": "Coastline", "genre": "Lo-Fi", "year": 2023, "duration": 180, "play_count": 115, "tags": ["focus", "chill", "beats"]},
+  {"track_id": "TRK-013", "type": "song", "title": "Static Youth", "artist": "Basement Tape", "album": "1992 Demo", "genre": "Rock", "year": 1992, "duration": 240, "play_count": 41, "tags": ["upbeat", "1990s", "energetic"]},
+  {"track_id": "TRK-014", "type": "podcast", "title": "How Compilers Work", "show": "Code Deep Dive", "episode": 12, "narrator": "Dr. Maya Lin", "duration": 1250, "play_count": 18, "tags": ["tech", "learning", "python"]},
+  {"track_id": "TRK-015", "type": "podcast", "title": "History of Analog Synths", "show": "Sound Waves", "episode": 7, "narrator": "Julian Ross", "duration": 1420, "play_count": 22, "tags": ["music", "history", "electronic"]}
+]
