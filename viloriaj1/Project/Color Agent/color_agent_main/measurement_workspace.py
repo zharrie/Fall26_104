@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageTk  # Draws checkbox indicators and sizes
 
 from color_rendering import render_swatch_pages  # Sends the exact rendered sample colors to the chat.
 from color_spaces import SPACES  # Shares the color spaces offered by the existing measurement tools.
-from measurement_comparison import chroma_comparison, chromaticity_comparison, color_space_comparison, compare_readings, component_difference_comparison, delta_e_comparison, format_value, lab_3d_comparison, lightness_comparison, load_file_readings, plot_space_title, prepare_reading, spectral_comparison, spectral_difference_comparison, uv_chromaticity_comparison  # Shares the selected analysis between the workspace and chat.
+from measurement_charts import figure_image  # Renders the chart at its actual display or export size.
+from measurement_comparison import color_space_comparison, compare_readings, delta_e_comparison, format_value, load_file_readings, plot_space_title, prepare_reading, spectral_comparison  # Uses the existing import, conversion, and comparison calculations.
 
 
 BG = "#F4F0FF"  # Matches the lavender application window.
@@ -22,8 +23,7 @@ BORDER = "#DFD5F3"  # Separates the white analysis cards from the page.
 PASS = "#176447"  # Identifies a difference within the user-entered tolerance.
 FAIL = "#A53D43"  # Identifies a difference above the user-entered tolerance.
 FILE_TYPES = [("Measurement tables", ("*.csv", "*.tsv", "*.txt", "*.xlsx")), ("All files", "*.*")]  # Uses native filters for CSV, text, and Excel exports.
-PLOT_LAYOUTS = ("Single", "Two Vertical", "Two Horizontal")  # Controls how the existing chart area arranges one or two plots.
-PLOT_TYPES = ("Spectral Curve", "Spectral Difference", "Color Space", "CIELAB a*b*", "CIELAB 3D", "CIELCh Polar", "CIE xy", "CIE u'v'", "XYZ Components", "sRGB Channels", "ΔE00", "ΔL* Δa* Δb*", "Lightness L*", "Chroma C*")  # Offers multiple scientific views while keeping them inside the existing compact selectors.
+CHART_VIEWS = ("Spectrum", "Color Space", "Target Match")  # Gives each common chart a dedicated button.
 COMPACT_ROWS = 6  # Keeps the library short until the user expands it.
 
 
@@ -39,8 +39,8 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         self.checked_art = self._checkbox(True)  # Keeps the checked table indicator available.
         self.unchecked_art = self._checkbox(False)  # Keeps the unchecked indicator visible beside each sample.
         self.refresh_job = None  # Groups rapid selection changes before rerendering the analysis.
-        self.chart_images = {}  # Shares the latest scientific plots between the workspace and chat.
-        self.chart_notes = {}  # Tracks why a selected graph was empty or incomplete.
+        self.chart_figure = None  # Keeps the Matplotlib chart available for responsive drawing and export.
+        self.chart_draw_job = None  # Groups resize events into a single render.
         self.importing = False  # Keeps a second file request from interrupting the current import.
         self.expanded_library = False  # Lets the user reveal more rows when the library is large.
         self.title_font = app.font.copy()  # Gives Measurements a clear hierarchy inside the application.
@@ -58,7 +58,7 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         self._build_scroll_area()  # Makes the complete panel usable on small windows.
         self._build_controls()  # Adds import, selection, analysis, and output actions.
         self._build_library()  # Shows every imported reading with a real toggle.
-        self._build_analysis()  # Creates the four panels in the selected concept.
+        self._build_analysis()  # Builds the chart, swatches, and difference table.
         self._refresh_analysis()  # Shows explicit empty states until the user picks data.
 
     def _checkbox(self, checked):  # Draws a checkbox indicator that works with or without special font glyphs.
@@ -118,42 +118,10 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         self.target_button, self.chat_button, self.clear_button = self.actions[2:]  # Keeps action states in sync with the user's selection.
         self.import_message = tk.Label(self.page, text="Choose CSV or Excel files to load readings.", font=self.small_font, bg=BG, fg=MUTED, anchor="w", justify="left", wraplength=505)  # Shows import feedback next to the import buttons.
         self.import_message.pack(fill="x", pady=(0, 7))  # Keeps completion and errors visible without opening the sample list.
-        plots = tk.Frame(self.page, bg=BG)  # Reuses the existing compact plot-control row without changing the application shell.
-        plots.pack(fill="x", pady=(0, 5))  # Keeps layout and plot choices close to the existing measurement controls.
-        tk.Label(plots, text="Plots", font=self.small_font, bg=BG, fg=INK).pack(side="left", padx=(0, 6))  # Labels the chart controls.
-        tk.Label(plots, text="Layout", font=self.small_font, bg=BG, fg=MUTED).pack(side="left", padx=(0, 3))  # Identifies the subplot arrangement.
-        self.plot_mode = tk.StringVar(self, value=PLOT_LAYOUTS[1])  # Starts with two stacked plots, which fits the narrow workspace without shrinking them too far.
-        self.layout_choice = ttk.Combobox(plots, state="readonly", width=13, values=PLOT_LAYOUTS, textvariable=self.plot_mode)  # Uses one compact selector instead of adding another toolbar.
-        self.layout_choice.pack(side="left", padx=(0, 8))  # Leaves room for the two plot selectors.
-        self.layout_choice.bind("<<ComboboxSelected>>", self._change_plot_mode)  # Reflows only the measurement analysis cards.
-        tk.Label(plots, text="Plot A", font=self.small_font, bg=BG, fg=MUTED).pack(side="left", padx=(0, 3))  # Labels the first subplot.
-        self.plot_a_type = tk.StringVar(self, value=PLOT_TYPES[0])  # Keeps the spectral curve as the first default plot.
-        self.plot_a_choice = ttk.Combobox(plots, state="readonly", width=18, values=PLOT_TYPES, textvariable=self.plot_a_type)  # Lets the user choose what the first chart displays.
-        self.plot_a_choice.pack(side="left", padx=(0, 8))  # Keeps the selector on the existing row.
-        self.plot_a_choice.bind("<<ComboboxSelected>>", self._schedule_analysis)  # Redraws only the plot content.
-        tk.Label(plots, text="Plot B", font=self.small_font, bg=BG, fg=MUTED).pack(side="left", padx=(0, 3))  # Labels the optional second subplot.
-        self.plot_b_type = tk.StringVar(self, value=PLOT_TYPES[2])  # Uses the selected color space as the second default plot.
-        self.plot_b_choice = ttk.Combobox(plots, state="readonly", width=18, values=PLOT_TYPES, textvariable=self.plot_b_type)  # Gives the second chart an independent plot type.
-        self.plot_b_choice.pack(side="left")  # Finishes the compact plot-control row.
-        self.plot_b_choice.bind("<<ComboboxSelected>>", self._schedule_analysis)  # Redraws the second plot without touching imported data.
-        self.option_bar = tk.Frame(self.page, bg=BG)  # Holds the color-space and tolerance inputs.
-        self.option_bar.pack(fill="x", pady=(0, 8))  # Keeps calculation settings in view above the table.
-        tk.Label(self.option_bar, text="Color space", font=self.small_font, fg=INK, bg=BG).pack(side="left", padx=(0, 5))  # Labels the displayed component values.
-        self.space = ttk.Combobox(self.option_bar, state="readonly", width=13, values=("CIE XYZ", *SPACES))  # Offers the existing conversion formats.
-        self.space.set("CIELAB")  # Uses Lab initially because ΔE00 is calculated from Lab coordinates.
-        self.space.pack(side="left", padx=(0, 9))  # Keeps the field with its label.
-        self.space.bind("<<ComboboxSelected>>", self._schedule_analysis)  # Refreshes the displayed numeric format.
-        tk.Label(self.option_bar, text="ΔE00 tolerance", font=self.small_font, fg=INK, bg=BG).pack(side="left", padx=(0, 4))  # Labels the user-editable threshold.
-        self.tolerance = ttk.Spinbox(self.option_bar, from_=0, to=100, increment=.1, width=6, command=self._schedule_analysis)  # Gives a direct way to enter a numeric threshold.
-        self.tolerance.set("1.00")  # Supplies an editable starting point for the tolerance.
-        self.tolerance.pack(side="left")  # Places the tolerance next to its units.
-        self.tolerance.bind("<Return>", self._schedule_analysis)  # Applies a typed value when Enter is pressed.
-        self.tolerance.bind("<FocusOut>", self._schedule_analysis)  # Applies changes when the user leaves the field.
 
     def _build_library(self):  # Creates the checkable list where the user chooses readings and the target.
         panel, body = self._card(self.page, "Sample Library")  # Groups imported rows in a single compact panel.
         panel.pack(fill="x", pady=(0, 9))  # Keeps the library near the import and Target controls.
-        self.library_card = panel  # Retains the panel position when color-space controls are hidden.
         tools = tk.Frame(body, bg=WHITE)  # Separates selection controls from the table itself.
         tools.pack(fill="x")  # Aligns selection state and actions across the card.
         self.library_message = tk.Label(tools, text="", bg=WHITE, fg=MUTED, font=self.small_font, justify="left")  # Shows how many readings are imported and checked.
@@ -184,27 +152,13 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         self.status = tk.Label(body, bg=WHITE, fg=MUTED, anchor="w", justify="left", font=self.small_font, wraplength=535)  # Displays import and comparison feedback without a blocking popup.
         self.status.pack(fill="x", pady=(3, 0))  # Keeps recovery instructions next to the measurement data.
 
-    def _build_analysis(self):  # Keeps the existing measurement cards while making the two plot cards user-selectable.
-        self.analysis = tk.Frame(self.page, bg=BG)  # Separates analysis surfaces from the import controls.
-        self.analysis.pack(fill="both", expand=True)  # Lets the cards use the width available below the library.
-        color_card, self.colors = self._card(self.analysis, "Color Comparison")  # Preserves the existing Target and Sample color patches.
-        self.plot_a_title = tk.StringVar(self, value="A. Wavelength · Spectral Curves")  # Labels the first selected plot.
-        plot_a_card, plot_a_body = self._card(self.analysis, "", self.plot_a_title)  # Reuses the first scientific chart card.
-        self.plot_b_title = tk.StringVar(self, value=f"B. {plot_space_title(self.space.get())}")  # Labels the optional second selected plot.
-        plot_b_card, plot_b_body = self._card(self.analysis, "", self.plot_b_title)  # Reuses the second scientific chart card.
-        delta_card, delta_body = self._card(self.analysis, "Color Values & Difference")  # Preserves the existing numerical comparison table.
-        self.cards = (color_card, plot_a_card, plot_b_card, delta_card)  # Keeps all analysis surfaces inside Measurements only.
-        self.plot_widgets = {}  # Associates each selectable plot slot with a canvas and explanation label.
-        for key, body in (("plot_a", plot_a_body), ("plot_b", plot_b_body)):  # Builds two reusable chart slots without changing the outer GUI.
-            plot = tk.Canvas(body, width=1, height=188, bg=WHITE, bd=0, highlightthickness=0)  # Keeps charts compact enough for the current window.
-            plot.pack(fill="both", expand=True)  # Lets each plot use its card's visible width.
-            note = tk.Label(body, font=self.small_font, fg=MUTED, bg=WHITE, anchor="w", justify="left", wraplength=360)  # Explains missing or filtered data.
-            note.pack(fill="x")  # Keeps chart caveats attached to their plots.
-            item = plot.create_image(0, 0, anchor="center")  # Reuses a single image item during resizes.
-            self.plot_widgets[key] = (plot, note, item)  # Retains the widgets needed for in-place rendering.
-            plot.bind("<Configure>", lambda event, k=key: self._fit_chart(k))  # Scales the chart when the subplot changes width.
-            plot.bind("<Button-1>", lambda event, k=key: self._open_chart(k))  # Opens the clicked preview at full readable size.
-            plot.configure(cursor="hand2")  # Signals that each compact chart is interactive.
+    def _build_analysis(self):  # Places the chart above the detailed color comparison cards.
+        self.analysis = tk.Frame(self.page, bg=BG)  # Separates analysis surfaces from the sample library.
+        self.analysis.pack(fill="x")  # Gives each analysis card the available width.
+        chart_card = self._build_chart()  # Builds one full-width chart and its view buttons.
+        color_card, self.colors = self._card(self.analysis, "Color Comparison")  # Keeps the measured color patches.
+        delta_card, delta_body = self._card(self.analysis, "Color Values & Difference")  # Keeps the numerical comparison table.
+        self.cards = (chart_card, color_card, delta_card)  # Retains the cards for responsive positioning.
         self.differences = ttk.Treeview(delta_body, columns=("Sample", "ΔL*", "Δa*", "Δb*", "ΔE00", "Result"), show="headings", height=4, style="Workspace.Treeview")  # Holds one row per selected sample.
         for name, size in zip(("Sample", "ΔL*", "Δa*", "Δb*", "ΔE00", "Result"), (105, 42, 42, 42, 52, 100)):  # Reserves room for signed numerical values and their result.
             self.differences.heading(name, text=name)  # Identifies component differences and the CIEDE2000 result.
@@ -217,59 +171,79 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         self.differences.configure(yscrollcommand=delta_bar.set)  # Synchronizes the scrollbar with the result table.
         self._arrange(920)  # Places controls immediately before the first window-size event.
 
-    def _change_plot_mode(self, event=None):  # Reflows only the plot cards while retaining all imported readings and settings.
-        self._arrange(self.viewport.winfo_width())  # Repositions the existing measurement cards for the selected subplot layout.
-        self._schedule_analysis()  # Updates the plots without importing the file again.
+    def _build_chart(self):  # Creates the chart selector, settings, and expandable drawing area.
+        self.chart_view = tk.StringVar(self, value=CHART_VIEWS[0])  # Starts with a spectrum of the selected readings.
+        self.chart_title = tk.StringVar(self, value="Spectral Curves")  # Names the chart that is currently displayed.
+        card, body = self._card(self.analysis, "", self.chart_title)  # Uses the active chart title as the card heading.
+        tools = tk.Frame(body, bg=WHITE)  # Groups the three view buttons and the expand action.
+        tools.pack(fill="x", pady=(0, 5))  # Keeps actions above the chart even in a short window.
+        for view in CHART_VIEWS:  # Gives each supported chart a one-click selection.
+            button = tk.Radiobutton(
+                tools, text=view, variable=self.chart_view, value=view, command=self._choose_chart,  # Keeps the choice exclusive.
+                indicatoron=False, font=self.small_font, bg=WHITE, fg=INK, selectcolor="#E8DBFF",  # Highlights the active choice.
+                activebackground="#EDE3FF", relief="flat", highlightbackground=BORDER, highlightthickness=1, padx=7, pady=4,  # Keeps the controls compact and keyboard focus visible.
+            )  # Ends the view-button options.
+            button.pack(side="left", padx=(0, 4))  # Places the tab beside the other views.
+        self.expand_chart = ttk.Button(tools, text="View larger", command=self._open_chart, style="Workspace.TButton")  # Opens the same chart in a resizable window.
+        self.expand_chart.pack(side="right")  # Places the expand action where it stays visible above the chart.
+        settings = tk.Frame(body, bg=WHITE)  # Holds the settings for the active chart.
+        settings.pack(fill="x")  # Keeps the relevant settings above the graph.
+        self.space_controls = tk.Frame(settings, bg=WHITE)  # Shows coordinate settings with the Color Space view.
+        self.tolerance_controls = tk.Frame(settings, bg=WHITE)  # Shows tolerance settings with the Target Match view.
+        tk.Label(self.space_controls, text="Color space", font=self.small_font, fg=INK, bg=WHITE).pack(side="left", padx=(0, 5))  # Labels the displayed component values.
+        self.space = ttk.Combobox(self.space_controls, state="readonly", width=13, values=("CIE XYZ", *SPACES))  # Offers the existing conversion formats.
+        self.space.set("CIELAB")  # Uses Lab initially because ΔE00 is calculated from Lab coordinates.
+        self.space.pack(side="left", padx=(0, 9))  # Keeps the field with its label.
+        self.space.bind("<<ComboboxSelected>>", self._schedule_analysis)  # Refreshes the displayed numeric format.
+        tk.Label(self.tolerance_controls, text="ΔE00 tolerance", font=self.small_font, fg=INK, bg=WHITE).pack(side="left", padx=(0, 4))  # Labels the user-editable threshold.
+        self.tolerance = ttk.Spinbox(self.tolerance_controls, from_=0, to=100, increment=.1, width=6, command=self._schedule_analysis)  # Gives a direct way to enter a numeric threshold.
+        self.tolerance.set("1.00")  # Supplies an editable starting point for the tolerance.
+        self.tolerance.pack(side="left")  # Places the tolerance next to its units.
+        self.tolerance.bind("<Return>", self._schedule_analysis)  # Applies a typed value when Enter is pressed.
+        self.tolerance.bind("<FocusOut>", self._schedule_analysis)  # Applies changes when the user leaves the field.
+        self.chart = tk.Canvas(body, width=1, height=380, bg=WHITE, bd=0, highlightthickness=0, cursor="hand2")  # Reserves a large drawing surface.
+        self.chart_item = self.chart.create_image(0, 0, anchor="nw")  # Lets each rendered chart fill the canvas from its top-left corner.
+        self.chart.bind("<Configure>", self._schedule_chart_draw)  # Redraws the figure when the window changes size.
+        self.chart.bind("<Button-1>", lambda event: self._open_chart())  # Also opens the chart when its drawing is clicked.
+        self.chart_note = tk.Label(body, font=self.small_font, fg=MUTED, bg=WHITE, anchor="w", justify="left", wraplength=480)  # Explains data coverage or the next step.
+        self.chart_note.pack(fill="x", pady=(3, 1))  # Keeps the explanation beside its chart.
+        return card  # Lets the analysis layout place the chart above the detailed results.
 
-    def _fit_layout(self, event):  # Gives the content exactly the viewport's width.
-        self.viewport.itemconfigure(self.page_window, width=event.width)  # Prevents the cards from creating horizontal area outside the workspace.
-        self.import_message.configure(wraplength=max(180, event.width - 28))  # Keeps import feedback readable when the window narrows.
+    def _choose_chart(self):  # Switches graphs and brings the selected plot into view.
+        self._refresh_analysis()  # Builds the chart using the current sample selection.
+        if self.chart_figure is None:  # Keeps the library in view when the user still needs to select data.
+            return
+        self.update_idletasks()  # Lets the chart and its settings settle before measuring their positions.
+        chart_card = self.cards[0]  # Locates the active chart section within the scrollable page.
+        top = self.analysis.winfo_y() + chart_card.winfo_y()  # Measures where the chart starts on the page.
+        visible_top = self.viewport.canvasy(0)  # Reads the current scroll position in the same coordinates.
+        if top < visible_top or top + chart_card.winfo_height() > visible_top + self.viewport.winfo_height():  # Checks whether the selected graph needs scrolling.
+            self.viewport.yview_moveto(top / max(1, self.page.winfo_height()))  # Shows the chart heading, controls, and as much of the plot as fits.
+
+    def _fit_layout(self, event):  # Fits the workspace and chart to the available viewport.
+        self.viewport.itemconfigure(self.page_window, width=event.width)  # Prevents horizontal scrolling.
+        self.import_message.configure(wraplength=max(180, event.width - 28))  # Wraps import feedback within the view.
         self.status.configure(wraplength=max(160, event.width - 49))  # Wraps file and worksheet errors within the library card.
-        self._arrange(event.width)  # Reflows buttons and cards based on the width available.
+        self.chart_note.configure(wraplength=max(160, event.width - 49))  # Keeps chart guidance within its card.
+        self.chart.configure(height=min(460, max(320, round((event.width - 46) * .48))))  # Gives wide charts more vertical room.
+        self._arrange(event.width)  # Reflows the toolbar and comparison cards.
 
-    def _arrange(self, width):  # Changes only the Measurements card grid; the main application GUI remains untouched.
-        wide = width >= 840  # Uses two columns only when the existing workspace can fit them comfortably.
-        largest = max(118, *(button.winfo_reqwidth() + 5 for button in self.actions))  # Accounts for larger desktop fonts when wrapping the toolbar.
-        count = min(5, max(1, (width - 24) // largest))  # Keeps every action within the actual viewport.
-        layout = self.plot_mode.get()  # Reads the selected one- or two-plot arrangement.
-        if (wide, count, layout) == getattr(self, "layout", None):  # Avoids unnecessary regridding during ordinary height changes.
-            return  # Leaves the active layout in place.
-        self.layout = (wide, count, layout)  # Remembers the current graph and toolbar arrangement.
-        self.wide = wide  # Records whether the analysis cards can stand side by side.
-        for index, button in enumerate(self.actions):  # Places every action in its original order.
-            row, column = divmod(index, count)  # Assigns the button to the current number of columns.
-            button.grid(row=row, column=column, padx=(0, 5), pady=(0, 3), sticky="w")  # Keeps each action within the workspace.
-        for card in self.cards:  # Clears only the analysis-card positions before placing the selected plot layout.
-            card.grid_forget()  # Leaves the main app header, sidebar, and navigation unchanged.
-        color_card, plot_a_card, plot_b_card, delta_card = self.cards  # Names the four existing measurement surfaces.
-        if wide:  # Uses the available desktop width without forcing the overall window larger.
-            color_card.grid(row=0, column=0, sticky="nsew", padx=(0, 8), pady=(0, 8))  # Keeps color patches visible above the plot area.
-            delta_card.grid(row=0, column=1, sticky="nsew", pady=(0, 8))  # Keeps the numerical comparison beside the patches.
-            if layout == PLOT_LAYOUTS[0]:  # Single plot gets the full analysis width.
-                plot_a_card.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(0, 8))  # Makes one chart easy to inspect.
-                self.plot_widgets["plot_a"][0].configure(height=270)  # Gives the single chart more vertical room.
-            elif layout == PLOT_LAYOUTS[1]:  # Two Vertical stacks the two selected plots at readable width.
-                plot_a_card.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(0, 8))  # Places Plot A first.
-                plot_b_card.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(0, 8))  # Places Plot B directly below it.
-                self.plot_widgets["plot_a"][0].configure(height=210)  # Keeps stacked plots compact.
-                self.plot_widgets["plot_b"][0].configure(height=210)  # Matches both subplot heights.
-            else:  # Two Horizontal places the charts side by side when the workspace is wide enough.
-                plot_a_card.grid(row=1, column=0, sticky="nsew", padx=(0, 8), pady=(0, 8))  # Places Plot A on the left.
-                plot_b_card.grid(row=1, column=1, sticky="nsew", pady=(0, 8))  # Places Plot B on the right.
-                self.plot_widgets["plot_a"][0].configure(height=220)  # Uses a readable compact height.
-                self.plot_widgets["plot_b"][0].configure(height=220)  # Matches the first subplot.
-        else:  # Small windows keep every card full width and scroll vertically.
-            color_card.grid(row=0, column=0, sticky="nsew", pady=(0, 8))  # Preserves color patches first.
-            delta_card.grid(row=1, column=0, sticky="nsew", pady=(0, 8))  # Preserves numerical differences next.
-            plot_a_card.grid(row=2, column=0, sticky="nsew", pady=(0, 8))  # Shows the first selected plot.
-            self.plot_widgets["plot_a"][0].configure(height=220 if layout != PLOT_LAYOUTS[0] else 270)  # Keeps the single plot larger.
-            if layout != PLOT_LAYOUTS[0]:  # Displays Plot B only in the two-plot layouts.
-                plot_b_card.grid(row=3, column=0, sticky="nsew", pady=(0, 8))  # Uses vertical stacking when horizontal room is unavailable.
-                self.plot_widgets["plot_b"][0].configure(height=220)  # Keeps the second chart readable.
-        self.plot_b_choice.configure(state="disabled" if layout == PLOT_LAYOUTS[0] else "readonly")  # Makes it clear that Plot B is unused in Single mode.
+    def _arrange(self, width):  # Arranges the toolbar and comparison cards for the current width.
+        wide = width >= 840  # Uses two columns only for the detail cards when there is room.
+        largest = max(118, *(button.winfo_reqwidth() + 5 for button in self.actions))  # Accounts for desktop fonts when wrapping actions.
+        count = min(5, max(1, (width - 24) // largest))  # Keeps each action within the viewport.
+        if (wide, count) == getattr(self, "layout", None):  # Avoids regridding on ordinary height changes.
+            return
+        self.layout = (wide, count)  # Retains the current toolbar and detail arrangement.
+        for index, button in enumerate(self.actions):  # Places each action in its original order.
+            row, column = divmod(index, count)  # Assigns the next grid position.
+            button.grid(row=row, column=column, padx=(0, 5), pady=(0, 3), sticky="w")  # Keeps actions inside the window.
+        chart_card, color_card, delta_card = self.cards  # Identifies the chart and the two detail cards.
+        chart_card.grid(row=0, column=0, columnspan=2 if wide else 1, sticky="ew", pady=(0, 8))  # Gives the chart all columns.
+        color_card.grid(row=1, column=0, sticky="nsew", padx=(0, 8 if wide else 0), pady=(0, 8))  # Places the measured colors under the chart.
+        delta_card.grid(row=1 if wide else 2, column=int(wide), sticky="nsew", pady=(0, 8))  # Shows differences beside the colors or below them.
         self.analysis.grid_columnconfigure(0, weight=1, uniform="workspace" if wide else "")  # Gives the first column the available width.
-        self.analysis.grid_columnconfigure(1, weight=int(wide), uniform="workspace" if wide else "")  # Balances columns only when both are visible.
-        self._schedule_analysis()  # Reflows plots after changing the layout.
+        self.analysis.grid_columnconfigure(1, weight=int(wide), uniform="workspace" if wide else "")  # Balances the detail cards on wider screens.
 
     def open_files(self):  # Imports selected files while showing progress and all detected rows.
         if self.importing:  # Prevents parallel file pickers from racing to update the same library.
@@ -433,81 +407,39 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         space = self.space.get()  # Uses the existing color-space selector for Color Space plots.
         self._show_colors(target, samples, tolerance)  # Preserves the existing measured-color preview.
         self._show_differences(target, samples, tolerance)  # Preserves the existing numerical difference table.
-        layout = self.plot_mode.get()  # Reads whether one or two plots are active.
-        plot_types = (self.plot_a_type.get(),) if layout == PLOT_LAYOUTS[0] else (self.plot_a_type.get(), self.plot_b_type.get())  # Reads only visible subplot choices.
-        self.plot_a_title.set(f"A. {self._plot_title(self.plot_a_type.get(), space)}")  # Keeps Plot A's heading synchronized with its selector.
-        self.plot_b_title.set(f"B. {self._plot_title(self.plot_b_type.get(), space)}")  # Keeps Plot B's heading synchronized even when temporarily hidden.
-        signature = (self.target, tuple(key for key in self.library if key in self.checked), layout, plot_types, space, tolerance)  # Redraws whenever data or a visible plot choice changes.
-        if signature != getattr(self, "plot_signature", None):  # Reuses plots during unrelated resize events.
-            self.plot_signature = signature  # Records the latest requested analysis.
-            self.chart_images.clear()  # Prevents hidden or previous charts from being sent to chat later.
-            self.chart_notes.clear()  # Keeps explanations aligned with the active plots.
-            self._set_chart("plot_a", *self._plot_result(self.plot_a_type.get(), readings, target, samples, tolerance, space))  # Renders the first chosen plot.
-            if layout != PLOT_LAYOUTS[0]:  # Renders the optional second plot only when visible.
-                self._set_chart("plot_b", *self._plot_result(self.plot_b_type.get(), readings, target, samples, tolerance, space))  # Renders the second chosen plot.
-            else:  # Clears a Plot B image left from a previous two-plot layout.
-                self.chart_images.pop("plot_b", None)  # Keeps Show in chat aligned with the visible layout.
-                self.chart_notes.pop("plot_b", None)  # Removes stale Plot B notes.
-                plot, note, item = self.plot_widgets["plot_b"]  # Finds the hidden second chart widgets.
-                note.configure(text="")  # Clears stale text before the next two-plot view.
-                plot.itemconfigure(item, image="")  # Clears stale Plot B artwork.
-                plot.photo = None  # Releases the hidden Tk image.
-
-    def _plot_title(self, plot_type, space):  # Gives each selector option a concise scientific heading.
-        titles = {
-            "Spectral Curve": "Wavelength · Spectral Curves",
-            "Spectral Difference": "Spectral Difference · Sample − Target",
-            "CIELAB a*b*": "CIELAB · a* vs b*",
-            "CIELAB 3D": "CIELAB · L*, a*, b*",
-            "CIELCh Polar": "CIELCh · Hue & Chroma",
-            "CIE xy": "CIE xy · Chromaticity",
-            "CIE u'v'": "CIE 1976 · u'v' Chromaticity",
-            "XYZ Components": "CIE XYZ · Tristimulus Values",
-            "sRGB Channels": "sRGB · Red, Green & Blue",
-            "ΔE00": "ΔE00 · Samples vs Target",
-            "ΔL* Δa* Δb*": "CIELAB Components · Sample − Target",
-            "Lightness L*": "CIELAB · Lightness L*",
-            "Chroma C*": "CIELAB · Chroma C*",
-        }  # Keeps every dropdown label paired with an explicit scientific title.
-        if plot_type == "Color Space":  # Color Space follows the existing coordinate selector.
-            return plot_space_title(space)  # Reuses the validated space-specific title.
-        return titles.get(plot_type, plot_type)  # Leaves future additions readable even before a custom title is added.
-
-    def _plot_result(self, plot_type, readings, target, samples, tolerance, space):  # Routes one subplot selector to the relevant chart code.
-        if plot_type == "Spectral Curve":
-            return spectral_comparison(readings)  # Overlays selected wavelength series.
-        if plot_type == "Spectral Difference":
-            return spectral_difference_comparison(target, samples)  # Shows sample-minus-target residuals on shared wavelengths.
-        if plot_type == "Color Space":
-            return color_space_comparison(readings, space)  # Follows the existing color-space selector.
-        if plot_type == "CIELAB a*b*":
-            return color_space_comparison(readings, "CIELAB")  # Gives a direct Lab chromatic-plane shortcut.
-        if plot_type == "CIELAB 3D":
-            return lab_3d_comparison(readings)  # Shows L*, a*, and b* together.
-        if plot_type == "CIELCh Polar":
-            return color_space_comparison(readings, "CIELCh (ab)")  # Shows hue angle and chroma radius.
-        if plot_type == "CIE xy":
-            return chromaticity_comparison(readings)  # Shows x-y chromaticity directly.
-        if plot_type == "CIE u'v'":
-            return uv_chromaticity_comparison(readings)  # Shows the CIE 1976 uniform chromaticity coordinates.
-        if plot_type == "XYZ Components":
-            return color_space_comparison(readings, "CIE XYZ")  # Compares tristimulus channels.
-        if plot_type == "sRGB Channels":
-            return color_space_comparison(readings, "sRGB")  # Compares rendered display channels when available.
-        if plot_type == "ΔE00":
-            return delta_e_comparison(target, samples, tolerance)  # Reuses the existing verified CIEDE2000 calculation.
-        if plot_type == "ΔL* Δa* Δb*":
-            return component_difference_comparison(target, samples)  # Shows signed Lab component errors.
-        if plot_type == "Lightness L*":
-            return lightness_comparison(readings)  # Compares CIELAB lightness directly.
-        if plot_type == "Chroma C*":
-            return chroma_comparison(readings)  # Compares C*ab magnitude directly.
-        return None, f"Plot type {plot_type} is not available."  # Fails visibly instead of silently choosing another graph.
-
-    def _set_chart(self, key, image, note):  # Replaces one graph and its coverage note in the workspace.
-        self.chart_images[key], self.chart_notes[key] = image, note  # Shares the active results with the chat output.
-        self.plot_widgets[key][1].configure(text=note)  # Shows how many samples contributed to the graph.
-        self._fit_chart(key)  # Renders the selected plot inside its panel.
+        view = self.chart_view.get()  # Reads the single active chart choice.
+        signature = (self.target, frozenset(self.checked), view, space, tolerance)  # Identifies the data and options used by this chart.
+        if signature == getattr(self, "chart_signature", None):  # Keeps the existing figure when the selection did not change.
+            return
+        self.chart_signature = signature  # Records the calculation shown in the chart.
+        if view != getattr(self, "settings_view", None):  # Moves controls only when the view changes.
+            self.settings_view = view  # Records which options are in view.
+            self.space_controls.pack_forget()  # Clears the previous color-space controls.
+            self.tolerance_controls.pack_forget()  # Clears the previous tolerance controls.
+            if view == "Color Space":  # Shows the coordinate selector beside the chart.
+                self.space_controls.pack(fill="x")
+            elif view == "Target Match":  # Shows the threshold used to classify color differences.
+                self.tolerance_controls.pack(fill="x")
+        if view == "Color Space":  # Offers only the color-space selector for this view.
+            title = plot_space_title(space)  # Names the selected coordinate system.
+            figure, note = color_space_comparison(readings, space, as_figure=True)  # Creates the matching visualization.
+        elif view == "Target Match":  # Offers the comparison tolerance with the selected Target.
+            title = "Target Match · ΔE00"  # Identifies the verified color-difference metric.
+            figure, note = delta_e_comparison(target, samples, tolerance, as_figure=True)  # Compares compatible samples to the Target.
+        else:  # Uses the measured wavelength series for Spectrum.
+            title = "Spectral Curves"  # Names the wavelength graph without requiring a color conversion.
+            figure, note = spectral_comparison(readings, target=target, as_figure=True)  # Uses the wavelengths recorded in the selected samples.
+        self.chart_title.set(title)  # Keeps the plot title synchronized with the active view.
+        self.chart_figure = figure  # Shares the active Matplotlib figure with the expand action and Chat.
+        self.chart_note.configure(text=note)  # Describes the displayed data or how to populate the chart.
+        self.expand_chart.configure(state="normal" if figure is not None else "disabled")  # Disables expansion while waiting for valid data.
+        self.chart.itemconfigure(self.chart_item, image="")  # Clears the previous plot before drawing the new selection.
+        self.chart.photo = None  # Releases the previous Tk chart image.
+        if figure is None:  # Leaves the guidance in a compact card when no data can be plotted.
+            self.chart.pack_forget()
+        else:  # Shows the drawing area after any view-specific settings.
+            self.chart.pack(fill="x", before=self.chart_note)
+            self._schedule_chart_draw()  # Waits for Tk to give the canvas its final dimensions.
 
     def _show_colors(self, target, samples, tolerance):  # Draws large selected color patches and their values.
         for widget in self.colors.winfo_children():  # Removes previews for samples no longer checked.
@@ -548,31 +480,26 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
             components = tuple(f"{value:+.2f}" for value in difference.components)  # Expresses component differences as Sample minus Target.
             self.differences.insert("", "end", values=(reading.label, *components, f"{difference.value:.3f}", status), tags=(tag,))  # Stores the result without changing selection.
 
-    def _open_chart(self, key):  # Opens the selected Measurements chart in a separate larger window.
-        original = self.chart_images.get(key)  # Uses the same full-resolution figure that feeds Chat and Ollama.
-        if original is None:  # Leaves an empty or incompatible plot slot unchanged.
-            return  # Avoids opening a blank popup.
-        plot_type = self.plot_a_type.get() if key == "plot_a" else self.plot_b_type.get()  # Identifies the selector that produced this chart.
-        title = self._plot_title(plot_type, self.space.get())  # Uses the same scientific title shown above the compact preview.
-        self.app.open_chart_window(title, original)  # Reuses the shared expanded-chart window used by Chat previews.
+    def _open_chart(self):  # Expands the current selection in an independent window.
+        self._refresh_analysis()  # Applies a recently edited selection before opening the chart.
+        if self.chart_figure is not None:  # Requires a chart with usable data.
+            self.app.open_chart_window(self.chart_title.get(), self.chart_figure)  # Gives the popup the figure itself.
 
-    def _fit_chart(self, key):  # Sizes each scientific figure to its own card.
-        plot, _, item = self.plot_widgets[key]  # Finds the canvas for the chosen chart.
-        original = self.chart_images.get(key)  # Retrieves the latest scientific rendering.
-        if original is None:  # Empty or incompatible selections have an explanation but no graph.
-            plot.itemconfigure(item, image="")  # Clears any chart from a previous selection.
-            plot.photo = None  # Releases the obsolete displayed copy.
-            return  # Keeps the explanatory note visible below the blank chart slot.
-        width, height = plot.winfo_width(), plot.winfo_height()  # Reads the exact canvas dimensions.
-        if min(width, height) < 15:  # Waits until Tk has assigned usable geometry.
-            return  # Avoids reducing a plot to a meaningless one-pixel image.
-        image = original.copy()  # Preserves the full-resolution figure for chat and future resizing.
-        image.thumbnail((width, height), Image.Resampling.LANCZOS)  # Scales the figure without stretching its axes.
-        plot.photo = ImageTk.PhotoImage(image, master=self)  # Retains the displayed Tk image.
-        plot.coords(item, width // 2, height // 2)  # Centers the plot inside the chosen card.
-        plot.itemconfigure(item, image=plot.photo)  # Reuses the image item so a redraw does not stack duplicates.
+    def _schedule_chart_draw(self, event=None):  # Batches chart resizes while the window is being dragged.
+        if self.chart_draw_job is not None:  # Keeps only the last pending redraw.
+            self.after_cancel(self.chart_draw_job)
+        self.chart_draw_job = self.after(75, self._draw_chart)  # Waits briefly for the canvas geometry to settle.
 
-    def send_to_chat(self):  # Publishes the current Target, selected readings, and visible plot layout in the main conversation.
+    def _draw_chart(self):  # Draws the selected figure at the workspace canvas size.
+        self.chart_draw_job = None  # Allows future resize events to schedule a redraw.
+        size = (self.chart.winfo_width(), self.chart.winfo_height())  # Gets the actual drawing surface in pixels.
+        if self.chart_figure is None or min(size) < 40:  # Waits until usable data and canvas dimensions are available.
+            return
+        picture = figure_image(self.chart_figure, size=size, dpi=self.winfo_fpixels("1i"))  # Reflows the axes and text for this display.
+        self.chart.photo = ImageTk.PhotoImage(picture, master=self)  # Holds the displayed image while the canvas uses it.
+        self.chart.itemconfigure(self.chart_item, image=self.chart.photo)  # Replaces the pixels without changing the layout.
+
+    def send_to_chat(self):  # Publishes the current Target, selected readings, and chart in the main conversation.
         self._refresh_analysis()  # Captures the latest checked rows, tolerance, and plot choices before posting.
         target, samples = self._selection()  # Uses only the user's chosen reference and samples.
         readings = ([target] if target else []) + samples  # Keeps the target first in text and swatch images.
@@ -581,8 +508,8 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
         lines = ["Measurements", f"Sample Library ({len(readings)} selected)", f"Target: {target.label}" if target else "Target: not set"]  # Carries the visible library selection into Chat and Ollama context.
         if tolerance is not None:  # Includes the threshold applied by the comparison table and ΔE00 plot.
             lines.append(f"ΔE00 tolerance: ≤ {tolerance:g}")  # Records the active tolerance in the chat.
-        visible_types = [self.plot_a_type.get()] if self.plot_mode.get() == PLOT_LAYOUTS[0] else [self.plot_a_type.get(), self.plot_b_type.get()]  # Lists only plots visible in Measurements.
-        lines.append("Plots: " + " + ".join(self._plot_title(kind, space) for kind in visible_types))  # Documents the active subplot choices.
+        title = self.chart_title.get()  # Uses the same chart title in Measurements and Chat.
+        lines.append(f"Chart: {title}")  # Identifies the selected analysis in the transcript.
         swatches = []  # Collects requested color patches when display colors are available.
         for reading in readings:  # Prints values for every selected sample.
             label = f"Target · {reading.label}" if reading is target else reading.label  # Preserves the Target role in the result.
@@ -592,17 +519,18 @@ class MeasurementWorkspace(tk.Frame):  # Displays selected measurements without 
             if reading.display:  # Renders only samples with a valid display color.
                 swatches.append((label, reading.display, reading.origin))  # Retains actual measured color and gamut information.
         images = render_swatch_pages(swatches)  # Keeps the existing color patches in chat.
-        lines.extend(note for note in self.chart_notes.values() if note)  # Describes which readings contributed to each visible plot.
-        visible_keys = ["plot_a"] if self.plot_mode.get() == PLOT_LAYOUTS[0] else ["plot_a", "plot_b"]  # Preserves the displayed subplot order in Chat.
-        chart_previews = []  # Couples each compact preview with the scientific title used by its expand window.
-        for key, kind in zip(visible_keys, visible_types):  # Reads only plots currently visible in Measurements.
-            image = self.chart_images.get(key)  # Retrieves the full-resolution chart behind the compact workspace preview.
-            if image is not None:  # Skips incompatible plot slots that contain only an explanatory note.
-                chart_previews.append((self._plot_title(kind, space), image))  # Gives Chat a named clickable preview.
-        chart_images = [image for _, image in chart_previews]  # Sends full chart pixels to Ollama vision even though Chat displays smaller previews.
+        note = self.chart_note.cget("text")  # Captures the chart coverage or selection guidance.
+        if note:  # Adds the same chart context to the transcript.
+            lines.append(note)
+        chart_previews = []  # Holds the figure and its chat image if a valid chart is selected.
+        chart_images = []  # Holds the chart image used by local vision follow-ups.
+        if self.chart_figure is not None:  # Exports the selected graph at a readable resolution.
+            image = figure_image(self.chart_figure, size=(1440, 900), dpi=144)  # Produces a detailed image for both Chat and Ollama.
+            chart_previews.append((title, image, self.chart_figure))  # Keeps the figure for a responsive expanded view.
+            chart_images.append(image)  # Gives Ollama the plotted data shown in Chat.
         self.app.publish_comparison(
             "\n".join(lines), images, model_images=chart_images or images, chart_previews=chart_previews,
-        )  # Keeps the chat compact while retaining full chart context for follow-up interpretation.
+        )  # Keeps the selected chart and swatches together with the measured values.
 
     def clear(self):  # Clears only the in-memory measurement library for a new comparison.
         self.library.clear()  # Discards the loaded rows from the workspace.

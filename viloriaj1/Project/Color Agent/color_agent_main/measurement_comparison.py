@@ -1,12 +1,10 @@
 """Prepare selected instrument readings and compare them under compatible CIE conditions."""
 
 from dataclasses import dataclass, replace  # Stores readings and their independently selected measurement settings.
-from functools import lru_cache  # Reuses the CIE diagram background across selections.
 from pathlib import Path  # Keeps the recorded source filename with each reading.
 
 import numpy as np  # Handles color coordinates, differences, and plotting data.
 from matplotlib.figure import Figure  # Builds plots without opening another window.
-from matplotlib.path import Path as FigurePath  # Clips the illustrative chromaticity background to the spectral locus.
 
 from color_spaces import (  # Reuses color-space conversions and the scientific dependency check.
     ColorSettings, ColourScienceUnavailable, DisplayColor, ILLUMINANTS, SPECTRAL_UNITS,  # Imports the shared settings and dependency error.
@@ -128,10 +126,10 @@ def _chart_axes(x_label, y_label):  # Creates a neutrally styled chart that fits
     return figure, axes  # Returns the plot container and its axes.
 
 
-def spectral_comparison(readings):  # Overlays checked samples and the target on their actual wavelength axes.
+def spectral_comparison(readings, *, target=None, as_figure=False):  # Overlays checked samples and the target on their actual wavelength axes.
     available = [reading for reading in readings if len(reading.measurement.spectrum) >= 2]  # Skips readings without a usable curve.
     if not available:  # Does not draw a chart with no spectral measurements.
-        return None, "No spectrum in the selected readings."  # Shows why the spectral panel is empty.
+        return None, "Select readings with wavelength data in the Sample Library."  # Shows why the spectral panel is empty.
     figure, axes = _chart_axes("Wavelength (nm)", "Spectral value")  # Labels the shared wavelength axis.
     units = {reading.settings.spectral_units.split(" (")[0] for reading in available}  # Checks whether the displayed series share a physical quantity.
     if len(units) > 1:  # Does not overlay unmatched units on one scale.
@@ -143,11 +141,12 @@ def spectral_comparison(readings):  # Overlays checked samples and the target on
         waves, values = np.asarray(reading.measurement.spectrum).T  # Keeps the actual recorded wavelength spacing.
         if known and reading.settings.spectral_units.endswith("(0–1)"):  # Converts fractions to the chart's percentage scale.
             values = values * 100  # Keeps percent and fractional exports comparable.
-        label = reading.label if len(reading.label) <= 24 else reading.label[:21] + "…"  # Fits comparably sized legend entries in the plot.
-        axes.plot(waves, values, label=label, color=COLORS[index % len(COLORS)], linewidth=1.7, linestyle=("-", "--", ":", "-.")[index % 4])  # Distinguishes sample traces by line style and color.
+        label = f"Target · {reading.label}" if reading is target else reading.label  # Identifies the chosen reference in the legend.
+        label = label if len(label) <= 24 else label[:21] + "…"  # Keeps the legend compact.
+        axes.plot(waves, values, label=label, color=COLORS[index % len(COLORS)], linewidth=1.8, linestyle="--" if reading is target else "-")  # Uses simple curves and marks the reference with a dashed line.
     _sample_legend(figure, axes)  # Limits the visible legend without limiting the plotted spectra.
     note = _plot_coverage(len(available), len(readings), "wavelength data")  # Identifies how many selected readings contributed a spectrum.
-    return figure_image(figure), note  # Supplies the complete plot to the workspace and the chat.
+    return (figure if as_figure else figure_image(figure)), note  # Supplies either a responsive figure or a static image.
 
 
 def _lab_chroma_hue(lab):  # Converts Lab rectangular chromatic components to C* and h° without requiring another library call.
@@ -286,57 +285,25 @@ def chroma_comparison(readings):  # Compares C*ab magnitude for all selected Lab
     return figure_image(figure), _plot_coverage(len(eligible), len(readings), "CIELAB a*, b*")  # Reports coverage.
 
 
-@lru_cache(maxsize=1)  # The CIE 1931 diagram geometry stays fixed between selections.
-def _cie_background():  # Builds a CIE 1931 spectral locus with an illustrative display-color background.
-    colour = load_colour_science()  # Loads the verified CIE observer and sRGB matrices.
-    observer = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"]  # Uses the standard 2° color-matching functions.
-    locus = colour.XYZ_to_xy(observer[np.arange(380.0, 701.0, 2.0)])  # Converts spectral samples to chromaticity coordinates.
-    locus = np.vstack((locus, locus[0]))  # Closes the locus along the line of purples.
-    xx, yy = np.meshgrid(np.linspace(0, .8, 265), np.linspace(.001, .9, 285))  # Builds a fixed plotting grid in x and y.
-    points = np.column_stack((xx.ravel(), yy.ravel()))  # Prepares coordinates for the inside-locus mask.
-    inside = FigurePath(locus).contains_points(points).reshape(xx.shape)  # Clips the background to the actual observer locus.
-    xyz = np.stack((xx / yy, np.ones_like(xx), (1 - xx - yy) / yy), axis=-1)  # Maps a unit luminance to each chromaticity location.
-    matrix = colour.RGB_COLOURSPACES["sRGB"].matrix_XYZ_to_RGB  # Converts the illustrative background to display primaries.
-    linear = xyz @ matrix.T  # Converts the whole grid with a single NumPy operation.
-    linear = np.clip(linear / np.maximum(1, linear.max(axis=-1, keepdims=True)), 0, 1)  # Keeps the background displayable without claiming measured brightness.
-    color = colour.models.eotf_inverse_sRGB(linear)  # Encodes the illustrative colors for the display.
-    return locus, np.dstack((color, inside * .80))  # Returns the boundary and masked display image.
+def chromaticity_comparison(readings, *, as_figure=False):  # Plots measured x and y as points on a plain grid.
+    eligible = [reading for reading in readings if reading.xyz is not None and reading.xyz.sum() > 0]  # Keeps readings with defined chromaticity.
+    if not eligible:  # Requires at least one measured point.
+        return None, "Select a reading with nonzero XYZ to plot CIE chromaticity."  # Names the data needed for this chart.
+    figure, axes = _chart_axes("x", "y")  # Labels the two chromaticity coordinates.
+    for index, reading in enumerate(eligible):  # Includes every selected point with well-defined chromaticity.
+        x, y = reading.xyz[:2] / reading.xyz.sum()  # Computes the coordinates directly from the measured tristimulus values.
+        axes.scatter(x, y, color=COLORS[index % len(COLORS)], marker=MARKERS[index % len(MARKERS)], s=40, label=reading.label)  # Places each sample at its measured position.
+    axes.set(xlim=(0, .8), ylim=(0, .9), aspect="equal")  # Uses a consistent scale on both axes.
+    _sample_legend(figure, axes)  # Identifies the measured points below the chart.
+    note = _plot_coverage(len(eligible), len(readings), "defined x, y")  # Explains which readings could be plotted.
+    return (figure if as_figure else figure_image(figure)), note  # Serves either a responsive figure or a rendered image.
 
 
-def chromaticity_comparison(readings):  # Plots actual selected 2° measurements over the CIE 1931 locus.
-    eligible = [reading for reading in readings if reading.xyz is not None and reading.xyz.sum() > 0]  # Skips only undefined or missing chromaticity values.
-    if not eligible:  # An empty or incompatible selection cannot be plotted against this observer.
-        return None, "Select a reading with nonzero XYZ to plot CIE chromaticity."  # Explains which readings can populate the diagram.
-    figure, axes = _chart_axes("x", "y")  # Labels the two chromaticity axes.
-    cie1931 = all(reading.settings.observer == "2°" for reading in eligible)  # Uses the CIE 1931 background only for 2° coordinates.
-    backdrop_available = cie1931  # Tracks whether the optional CIE 1931 background can be drawn.
-    if cie1931:  # Provides the spectral locus when the color library is available.
-        try:  # Keeps recorded XYZ chromaticity usable even without Colour Science.
-            locus, backdrop = _cie_background()  # Reuses a correct 2° background when installed.
-        except ColourScienceUnavailable:  # Falls back to a regular x-y plot with the actual measured points.
-            backdrop_available = False  # Suppresses only the illustrative background.
-        else:  # The validated observer data is available.
-            axes.imshow(backdrop, extent=(0, .8, 0, .9), origin="lower", interpolation="bilinear", aspect="auto")  # Draws illustrative chromaticity colors.
-            axes.plot(locus[:, 0], locus[:, 1], color="#453A54", linewidth=.75)  # Draws the spectral locus and line of purples.
-    for index, reading in enumerate(eligible):  # Includes every selected chromaticity point that is defined.
-        x, y = reading.xyz[:2] / reading.xyz.sum()  # Computes x and y directly from measured tristimulus values.
-        label = reading.label if len(reading.label) <= 22 else reading.label[:19] + "…"  # Reserves room within the legend.
-        axes.scatter(x, y, color=COLORS[index % len(COLORS)], marker=MARKERS[index % len(MARKERS)], s=43, edgecolors="white", linewidths=.8, label=label, zorder=5)  # Keeps points visible against the gamut illustration.
-    axes.set(xlim=(0, .8), ylim=(0, .9), aspect="equal")  # Makes the CIE axes comparable in scale.
-    _sample_legend(figure, axes)  # Labels points while keeping the legend from obscuring them.
-    note = _plot_coverage(len(eligible), len(readings), "defined x, y")  # Reflects actual points plotted.
-    if not cie1931:  # Explains the neutral background when readings may use the 10° observer.
-        observers = ", ".join(dict.fromkeys(reading.settings.observer for reading in eligible))  # Identifies the observers actually represented.
-        note += f" Coordinates shown as recorded for observers {observers}."  # Avoids implying that 10° points belong to a 2° diagram.
-    elif not backdrop_available:  # Explains why the measured points appear without the illustrative locus.
-        note += " The spectral background requires colour-science."  # Preserves useful raw data while identifying the missing component.
-    return figure_image(figure), note  # Returns the selected x, y view with its measurement note.
-
-
-
-def delta_e_comparison(target, samples, tolerance=None):  # Plots the same verified ΔE00 results already shown in the comparison table.
+def delta_e_comparison(target, samples, tolerance=None, *, as_figure=False):  # Plots the same verified ΔE00 results already shown in the comparison table.
     if target is None:  # A color difference needs an explicit reference.
-        return None, "Choose a target to display the ΔE00 comparison plot."  # Keeps the chart honest when no reference is set.
+        return None, "Choose a reference row in the Sample Library and click Set Target."  # Guides the user to the reference control.
+    if not samples:  # A reference alone cannot produce a comparison.
+        return None, "Check at least one sample to compare with the Target."  # Guides the user to the sample checkboxes.
     results = []  # Collects only samples that can be compared under compatible conditions.
     skipped = []  # Tracks why a selected sample could not receive a ΔE00 value.
     for sample in samples:  # Preserves the user's selected sample order.
@@ -350,30 +317,31 @@ def delta_e_comparison(target, samples, tolerance=None):  # Plots the same verif
     figure, axes = _chart_axes("Sample", "ΔE00")  # Uses the same compact chart styling as the other measurement plots.
     positions = np.arange(len(results))  # Gives each comparable sample one bar position.
     values = [value for _, value in results]  # Separates the measured distances for plotting and labels.
-    bars = axes.bar(positions, values, color="#6F35D3", width=.64)  # Uses the application purple without changing the surrounding GUI.
+    axes.bar(positions, values, color=COLORS[0], width=.62)  # Uses one bar color so height is the primary comparison.
     axes.set_xticks(positions, [label if len(label) <= 18 else label[:15] + "…" for label, _ in results], rotation=18 if len(results) > 3 else 0)  # Keeps sample names readable.
     if tolerance is not None:  # Shows the same acceptance threshold used by the difference table.
-        axes.axhline(tolerance, color="#A53D43", linestyle="--", linewidth=1.1, label=f"Tolerance {tolerance:g}")  # Makes the threshold visible without recoloring every bar.
+        axes.axhline(tolerance, color="#555555", linestyle="--", linewidth=1.2, label=f"Tolerance {tolerance:g}")  # Provides one reference line at the selected threshold.
         _sample_legend(figure, axes)  # Identifies the threshold line below the plotting area.
-    for bar, value in zip(bars, values):  # Labels each bar with its exact calculated distance.
-        axes.text(bar.get_x() + bar.get_width() / 2, value, f"{value:.2f}", ha="center", va="bottom", fontsize=8)  # Keeps the chart useful at compact sizes.
     axes.set_ylim(bottom=0)  # ΔE00 is a nonnegative distance.
     note = f"{len(results)} sample{'s' if len(results) != 1 else ''} compared with target {target.label}."  # States exactly what was plotted.
+    if tolerance is not None:  # Explains the threshold results alongside the colored bars.
+        within = sum(value <= tolerance for value in values)  # Uses the same inclusive threshold as the difference table.
+        note += f" {within} within tolerance and {len(values) - within} above."  # Reports the comparison result below the graph.
     if skipped:  # Discloses selected readings omitted by compatibility checks.
         note += f" {len(skipped)} selected sample{'s were' if len(skipped) != 1 else ' was'} not comparable under the current conditions."  # Avoids silent omission.
-    return figure_image(figure), note  # Returns the chart in the same image format as the existing workspace plots.
+    return (figure if as_figure else figure_image(figure)), note  # Returns the target comparison in the requested format.
 
 def _sample_legend(figure, axes):  # Keeps series labels outside the data area so compact plots remain readable.
     handles, labels = axes.get_legend_handles_labels()  # Reads the actual plotted entries.
+    labels = [label if len(label) <= 24 else label[:21] + "…" for label in labels]  # Fits long sample names within the legend.
     size = min(8, len(handles))  # Fits the legend to the dashboard card.
     if size:  # Avoids an unnecessary legend on an empty chart.
-        columns = min(4, size)  # Uses a compact horizontal legend instead of covering plotted marks.
-        legend = axes.legend(
-            handles[:size], labels[:size], loc="upper center", bbox_to_anchor=(0.5, -0.20),
-            frameon=False, fontsize=8.0, ncols=columns, borderaxespad=0.0,
-            columnspacing=0.9, handlelength=1.6, handletextpad=0.45,
-        )  # Places the legend below the axes but inside the figure card.
-        legend.set_in_layout(True)  # Lets Matplotlib reserve room for the external legend.
+        columns = min(2, size)  # Fits long legend labels at the minimum workspace width.
+        style = dict(frameon=False, fontsize=9, ncols=columns, columnspacing=0.9, handlelength=1.8, handletextpad=0.45)  # Uses one style for both legend placements.
+        try:  # Lets supported Matplotlib versions reserve only the space the legend needs.
+            figure.legend(handles[:size], labels[:size], loc="outside lower center", **style)  # Keeps the legend below the axis labels.
+        except ValueError:  # Uses the existing anchored placement with older Matplotlib versions.
+            axes.legend(handles[:size], labels[:size], loc="upper center", bbox_to_anchor=(0.5, -0.20), **style)  # Keeps the legend outside the plotted data.
 
 
 def _plot_coverage(plotted, selected, required):  # Explains incomplete coordinates or abbreviated legends without dropping measured rows silently.
@@ -388,7 +356,7 @@ def _plot_coverage(plotted, selected, required):  # Explains incomplete coordina
 def plot_space_title(space):  # Labels each chart with the measurements it actually represents.
     titles = {  # Maps the selected color space to an appropriate graph.
         "CIELAB": "CIELAB · a* vs b*",  # Shows Cartesian chromatic components.
-        "CIELCh (ab)": "CIELCh · Hue & Chroma",  # Shows hue angle around the chroma radius.
+        "CIELCh (ab)": "CIELCh · Hue vs Chroma",  # Labels the two coordinates on ordinary axes.
         "CIE xyY": "CIE xyY · Chromaticity (x, y)",  # Shows the chromaticity part of xyY.
         "CIE XYZ": "CIE XYZ · Tristimulus Values",  # Compares three tristimulus coordinates.
         "sRGB": "sRGB · Red, Green & Blue",  # Shows display-encoded channel values.
@@ -396,9 +364,9 @@ def plot_space_title(space):  # Labels each chart with the measurements it actua
     return titles[space]  # Uses the same naming in the workspace and chat.
 
 
-def color_space_comparison(readings, space):  # Selects a meaningful visualization for the current color space.
+def color_space_comparison(readings, space, *, as_figure=False):  # Selects a meaningful visualization for the current color space.
     if space == "CIE xyY":  # Uses measured x and y for chromaticity.
-        return chromaticity_comparison(readings)  # Retains the CIE locus where observer conditions permit it.
+        return chromaticity_comparison(readings, as_figure=as_figure)  # Plots the measured x and y points.
     if space in {"CIELAB", "CIELCh (ab)"}:  # The two Lab-based models use the reading's recorded Lab coordinates.
         eligible = [reading for reading in readings if reading.lab is not None]  # Preserves samples with calculated chromatic components.
     elif space == "sRGB":  # sRGB channels require a compatible display conversion.
@@ -411,20 +379,18 @@ def color_space_comparison(readings, space):  # Selects a meaningful visualizati
         return None, f"Select readings with {space} coordinates to display this plot."  # Explains what data the plot needs.
     colors = [COLORS[index % len(COLORS)] for index, _ in enumerate(eligible)]  # Assigns stable series colors within the selected readings.
     if space == "CIELAB":  # Shows the a* and b* components of the Lab measurements.
-        figure, axes = _chart_axes("a* · green to red", "b* · blue to yellow")  # Labels the two opponent-color axes.
+        figure, axes = _chart_axes("a*", "b*")  # Labels the two chromatic Lab axes.
         axes.axvline(0, color="#A79ABB", linewidth=.7)  # Marks the neutral a* axis.
         axes.axhline(0, color="#A79ABB", linewidth=.7)  # Marks the neutral b* axis.
         for index, reading in enumerate(eligible):  # Places every selected Lab reading on the chart.
             axes.scatter(reading.lab[1], reading.lab[2], label=reading.label, color=colors[index], marker=MARKERS[index % len(MARKERS)], s=44, zorder=3)  # Marks the measured chromatic components.
         axes.set_aspect("equal", adjustable="datalim")  # Gives a* and b* equal unit lengths.
-    elif space == "CIELCh (ab)":  # Shows the polar form of the Lab chromatic plane.
-        figure = Figure(figsize=(5.15, 3.02), dpi=155, facecolor="white", layout="constrained")  # Keeps radial labels inside the figure panel.
-        axes = figure.add_subplot(projection="polar")  # Uses hue for angle and chroma for distance from neutral.
-        axes.set_title("Hue h° · Chroma C*", fontsize=10)  # Identifies what the angle and radial scale represent.
-        axes.tick_params(labelsize=8.5)  # Keeps hue markings legible within the compact card.
+    elif space == "CIELCh (ab)":  # Shows hue and chroma on ordinary horizontal and vertical axes.
+        figure, axes = _chart_axes("Hue (°)", "Chroma (C*)")  # States the two plotted coordinates.
         for index, reading in enumerate(eligible):  # Includes every selected Lab-derived hue and chroma pair.
-            chroma, hue = _lab_chroma_hue(reading.lab)  # Converts rectangular Lab coordinates to polar form without another dependency call.
-            axes.scatter(np.deg2rad(hue), chroma, label=reading.label, color=colors[index], marker=MARKERS[index % len(MARKERS)], s=44, zorder=3)  # Positions the sample by hue and chroma.
+            chroma, hue = _lab_chroma_hue(reading.lab)  # Calculates C* and hue from the a* and b* measurements.
+            axes.scatter(hue, chroma, label=reading.label, color=colors[index], marker=MARKERS[index % len(MARKERS)], s=40)  # Plots a point for each sample.
+        axes.set(xlim=(0, 360), xticks=(0, 90, 180, 270, 360), ylim=(0, None))  # Uses the standard hue range and a zero chroma baseline.
     else:  # Uses grouped bars for the three independent XYZ or display channels.
         rgb = space == "sRGB"  # Determines whether coordinates are RGB-encoded or relative XYZ.
         labels = tuple("RGB" if rgb else "XYZ")  # Names the three categories in the plotted order.
@@ -442,4 +408,4 @@ def color_space_comparison(readings, space):  # Selects a meaningful visualizati
     note = _plot_coverage(len(eligible), len(readings), f"{space} coordinates")  # Names the relevant omitted quantity when needed.
     if space == "sRGB" and any(reading.display.clipped for reading in eligible):  # Distinguishes display values from out-of-gamut source colors.
         note += " Out-of-gamut colors use clipped sRGB channels."  # Explains the approximation in the chart.
-    return figure_image(figure), note  # Returns the space-specific graph and its coverage.
+    return (figure if as_figure else figure_image(figure)), note  # Returns the space-specific graph and its coverage.

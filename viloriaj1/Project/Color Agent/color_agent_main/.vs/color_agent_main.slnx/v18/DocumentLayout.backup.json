@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}"
+      "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\measurement_charts.py||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:measurement_charts.py||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\local_references.py||{8B382828-6202-11D1-8870-0000F87579D2}",
@@ -17,6 +17,10 @@
     {
       "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\ai_agent_module.py||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:ai_agent_module.py||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{83862764-BD45-4B49-9873-E001E04215B7}|color_agent_main.pyproj|solutionrelative:color_agent_main.py||{8B382828-6202-11D1-8870-0000F87579D2}"
     }
   ],
   "DocumentGroupContainers": [
@@ -26,7 +30,7 @@
       "DocumentGroups": [
         {
           "DockedHeight": 210,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
@@ -39,20 +43,34 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAHQAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
               "WhenOpened": "2026-11-16T22:30:13.101Z",
-              "IsPinned": true
+              "IsPinned": true,
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 4,
               "Title": "color_agent_main.py",
               "DocumentMoniker": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py",
               "RelativeDocumentMoniker": "color_agent_main.py",
               "ToolTip": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\color_agent_main.py",
               "RelativeToolTip": "color_agent_main.py",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACYDAAByAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACkDAABvAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
               "WhenOpened": "2026-11-16T22:30:13.174Z",
               "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "measurement_charts.py",
+              "DocumentMoniker": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\measurement_charts.py",
+              "RelativeDocumentMoniker": "measurement_charts.py",
+              "ToolTip": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\measurement_charts.py",
+              "RelativeToolTip": "measurement_charts.py",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
+              "WhenOpened": "2026-12-07T19:18:05.386Z",
               "EditorCaption": ""
             },
             {
@@ -67,7 +85,7 @@
               "RelativeDocumentMoniker": "measurement_comparison.py",
               "ToolTip": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\measurement_comparison.py",
               "RelativeToolTip": "measurement_comparison.py",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAMAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
               "WhenOpened": "2026-12-07T02:32:14.523Z",
               "EditorCaption": ""
@@ -80,7 +98,7 @@
               "RelativeDocumentMoniker": "local_references.py",
               "ToolTip": "C:\\Users\\Jviloria\\OneDrive - Konica Minolta\\\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\\MCU Python Course\\Fall26_104\\viloriaj1\\Project\\Color Agent\\color_agent_main\\local_references.py",
               "RelativeToolTip": "local_references.py",
-              "ViewState": "AgIAACMAAAAAAAAAAAAAAAQAAAAuAAAAAAAAAA==",
+              "ViewState": "AgIAAHABAAAAAAAAAAAAAAMAAAAuAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002457|",
               "WhenOpened": "2026-12-07T01:22:35.785Z",
               "EditorCaption": ""

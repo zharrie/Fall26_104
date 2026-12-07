@@ -232,10 +232,20 @@ def measurements_from_table(table, roles, *, include_spectra=True):  # Builds re
     return result  # Returns the selectable samples.
 
 
-def figure_image(figure):  # Renders a Matplotlib figure as an independent RGB image for Tkinter.
-    canvas = FigureCanvasAgg(figure)  # Creates an off-screen renderer safe for the worker thread.
-    canvas.draw()  # Draws lines, axes, labels, or swatches into a raster buffer.
-    return Image.fromarray(np.asarray(canvas.buffer_rgba())).convert("RGB")  # Copies the pixels out of the renderer and drops the alpha channel.
+def figure_image(figure, *, size=None, dpi=100):  # Renders a Matplotlib figure as an independent RGB image.
+    original_size = figure.get_size_inches()  # Records the dimensions before any display-specific render.
+    original_dpi = figure.dpi  # Records the original text and graphics scale.
+    if size is not None:  # Uses the pixel dimensions of the canvas or chat export when supplied.
+        figure.set_dpi(dpi)  # Keeps text and line sizes readable as the viewport changes.
+        figure.set_size_inches(size[0] / dpi, size[1] / dpi, forward=False)  # Lets Matplotlib fit the axes to the new aspect ratio.
+    try:  # Keeps the shared figure usable for the next display surface.
+        canvas = FigureCanvasAgg(figure)  # Uses the off-screen renderer without changing Tk layout.
+        canvas.draw()  # Draws fresh labels, axes, and measurements at the requested size.
+        return Image.fromarray(np.asarray(canvas.buffer_rgba())).convert("RGB")  # Returns an independent copy of the rendered pixels.
+    finally:  # Restores the figure after a workspace, Chat, or popup render.
+        if size is not None:  # Keeps the native size for existing chart callers.
+            figure.set_dpi(original_dpi)  # Restores the original rendering density.
+            figure.set_size_inches(original_size, forward=False)  # Restores the figure's starting dimensions.
 
 
 def chart_measurements(measurements, chart, settings):  # Plots the selected samples and returns the image and a text description.

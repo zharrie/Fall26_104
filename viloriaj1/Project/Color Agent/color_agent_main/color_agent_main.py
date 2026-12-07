@@ -1,6 +1,5 @@
 """Starts the Color Science Agent interface and connects the chat to Ollama."""
 
-import logging  # Logs reference lookup and model errors.
 import re  # Matches source lines produced by the model.
 import sys  # Detects Windows for high-DPI configuration.
 import tempfile  # Stores measurement charts temporarily so Ollama can inspect the charts already shown in Chat.
@@ -25,7 +24,6 @@ from local_references import (  # Retrieves text, CSV data, and images from loca
 
 
 ASSETS = Path(__file__).resolve().parent / "Images"  # Locates the artwork packaged with the app.
-LOGGER = logging.getLogger(__name__)  # Identifies log messages from this module.
 BACKGROUND = "#F4F0FF"  # Sets the lavender window background.
 CHAT_BACKGROUND = "#FCFCFE"  # Sets the light chat background.
 INK = "#21194F"  # Sets the primary text color.
@@ -243,7 +241,14 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
             return  # Leaves the conversation without a broken image.
         caption = f"{visual['pdf_name']} · page {visual['page_number']}"  # Identifies the document and page in the bubble.
         self._display_answer(f"Found in {caption}.")  # Replaces the temporary status with the verified PDF source.
-        self.chat.add_image(original)  # Embeds the image below its reply inside the transcript.
+        title = visual.get("figure_title")  # Uses the printed title when the course poster supplied the figure.
+        if title:  # Lets the reader inspect the coordinate labels at a larger size.
+            self.chat.add_image(
+                original, preview=True, title=title,  # Keeps the cited figure visible in the conversation.
+                on_open=lambda: self.open_chart_window(title, original),  # Opens the original crop at the window size.
+            )  # Gives the poster figure the same expand action as measurement charts.
+        else:  # Displays other PDF images with their existing layout.
+            self.chat.add_image(original)  # Keeps the image underneath its source citation.
 
     def _set_busy(self, busy):  # Enables or disables actions that could interrupt a reply.
         self.busy = busy  # Shares the busy state between buttons and keyboard shortcuts.
@@ -284,37 +289,53 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
         self.measurement_workspace.grid(row=1, column=1, rowspan=2, columnspan=2, sticky="nsew", padx=(0, 8), pady=(0, 8))  # Fills the area beneath the header next to the sidebar.
         self._update_nav()  # Shows Measurements as the active navigation item.
 
-    def open_chart_window(self, title, original):  # Opens a chart preview at a readable size without changing the main application layout.
-        if not isinstance(original, Image.Image):  # Ignores an empty chart slot instead of opening a blank window.
-            return  # Leaves Measurements and Chat unchanged.
-        window = tk.Toplevel(self.root)  # Uses a separate resizable window so the compact workspace can stay intact.
-        window.title(f"{title} — Expanded View")  # Identifies the chart independently from the main application title.
-        screen_w, screen_h = window.winfo_screenwidth(), window.winfo_screenheight()  # Fits the popup to the current display.
-        width, height = min(1100, max(720, screen_w - 180)), min(760, max(500, screen_h - 180))  # Gives the plot substantially more room without exceeding the screen.
-        window.geometry(f"{width}x{height}")  # Opens at a useful analysis size while remaining resizable.
-        window.minsize(620, 430)  # Prevents the axes and legend from collapsing into an unreadable thumbnail.
-        window.configure(bg=BACKGROUND)  # Reuses the application's existing lavender background.
-        tk.Label(window, text=title, bg=BACKGROUND, fg=INK, font=self.button_font, anchor="w").pack(fill="x", padx=14, pady=(12, 5))  # Names the expanded figure.
-        holder = tk.Frame(window, bg="white", highlightbackground="#DDD6FE", highlightthickness=1)  # Gives the full chart a neutral plotting surround.
-        holder.pack(fill="both", expand=True, padx=14, pady=(0, 10))  # Reserves most of the popup for the chart.
-        label = tk.Label(holder, bg="white", bd=0, highlightthickness=0)  # Displays a resized copy of the original full-resolution chart.
-        label.pack(fill="both", expand=True, padx=8, pady=8)  # Lets the image grow when the popup is resized.
+    def open_chart_window(self, title, chart):  # Displays a chart at the actual size of a resizable plotting window.
+        from measurement_charts import figure_image  # Redraws scientific figures only when the chart tool is used.
 
-        def fit(event=None):  # Refits the original chart to the popup without altering the source image.
-            available_w = max(120, holder.winfo_width() - 16)  # Leaves a small white margin around the plot.
-            available_h = max(120, holder.winfo_height() - 16)  # Keeps the legend and axis labels inside the card.
-            size = (available_w, available_h)  # Records the current target bounds.
-            if getattr(label, "fit", None) == size:  # Avoids repeated high-quality resizing for identical dimensions.
-                return  # Keeps the current image copy.
-            image = original.copy()  # Preserves the chart used by Chat and Ollama.
-            image.thumbnail(size, Image.Resampling.LANCZOS)  # Maintains the figure's aspect ratio and text quality.
-            label.photo = ImageTk.PhotoImage(image, master=window)  # Retains the Tk image while the popup is open.
-            label.fit = size  # Remembers the fitted bounds.
-            label.configure(image=label.photo)  # Displays the resized chart.
+        window = tk.Toplevel(self.root)  # Gives the chart its own window and native maximize controls.
+        window.title(f"{title} — Expanded View")  # Uses the chart's name in the window title.
+        screen_w, screen_h = window.winfo_screenwidth(), window.winfo_screenheight()  # Reads the available display dimensions.
+        width, height = min(1240, int(screen_w * .91)), min(830, int(screen_h * .86))  # Opens with most of the screen available for the plot.
+        window.geometry(f"{width}x{height}")  # Sets a useful starting size.
+        window.minsize(min(590, width), min(405, height))  # Keeps scientific labels legible on smaller displays.
+        window.configure(bg=BACKGROUND)  # Matches the main window colors.
+        heading = tk.Frame(window, bg=BACKGROUND)  # Keeps the title and close action together.
+        heading.pack(fill="x", padx=12, pady=(9, 5))  # Leaves the rest of the window to the chart.
+        ttk.Button(heading, text="Close", command=window.destroy).pack(side="right")  # Provides a visible close action.
+        tk.Label(heading, text=title, bg=BACKGROUND, fg=INK, font=self.button_font, anchor="w").pack(side="left", fill="x", expand=True)  # Identifies the expanded figure.
+        plot = tk.Canvas(window, bg="white", width=1, height=1, bd=0, highlightthickness=0)  # Keeps image dimensions independent of window geometry.
+        plot.pack(fill="both", expand=True, padx=10, pady=(0, 10))  # Uses the plotting area across the expanded window.
+        item = plot.create_image(0, 0, anchor="center")  # Centers both native figures and raster charts.
+        resize_job = None  # Tracks the next redraw while the user resizes the window.
 
-        holder.bind("<Configure>", fit)  # Makes the chart follow manual window resizing.
-        ttk.Button(window, text="Close", command=window.destroy).pack(anchor="e", padx=14, pady=(0, 12))  # Provides an explicit close action in addition to the window controls.
-        window.after_idle(fit)  # Draws the first full-size copy after Tk assigns real dimensions.
+        def draw():  # Draws new axes and text for the canvas dimensions.
+            nonlocal resize_job  # Clears the scheduled work when it runs.
+            resize_job = None  # Allows the next resize to queue a render.
+            size = (plot.winfo_width(), plot.winfo_height())  # Reads the true space inside the expanded window.
+            if min(size) < 40:  # Waits for Tk to allocate the canvas.
+                return
+            if isinstance(chart, Image.Image):  # Legacy chart imports may already be rendered.
+                image = ImageOps.contain(chart, size, Image.Resampling.LANCZOS)  # Fits raster charts at either larger or smaller sizes.
+            else:  # Workspace charts are drawn fresh for the expanded viewport.
+                image = figure_image(chart, size=size, dpi=window.winfo_fpixels("1i"))  # Reflows the layout with readable axis text.
+            plot.photo = ImageTk.PhotoImage(image, master=window)  # Holds the Tk image while it is displayed.
+            plot.coords(item, size[0] // 2, size[1] // 2)  # Centers the plot after resizing.
+            plot.itemconfigure(item, image=plot.photo)  # Replaces the chart without affecting the canvas size.
+
+        def cancel_draw(event=None):  # Cancels pending work before another resize or after closing.
+            nonlocal resize_job  # Shares the scheduled callback handle.
+            if resize_job is not None:  # Checks whether a redraw is outstanding.
+                plot.after_cancel(resize_job)  # Removes the old callback from the Tk queue.
+                resize_job = None  # Records that no redraw remains.
+
+        def schedule_draw(event):  # Coalesces resize events while the user drags the window.
+            nonlocal resize_job  # Stores the callback for the latest canvas size.
+            cancel_draw()  # Cancels any render based on the previous size.
+            resize_job = plot.after(75, draw)  # Redraws once the latest resize settles.
+
+        plot.bind("<Configure>", schedule_draw)  # Draws after the first layout and after every later resize.
+        plot.bind("<Destroy>", cancel_draw)  # Prevents callbacks from targeting a closed plot.
+        window.bind("<Escape>", lambda event: window.destroy())  # Lets the user dismiss the chart with the keyboard.
 
     def open_measurement_mapping(self):  # Opens the manual sheet, sample, and column selection dialog.
         if self.measurement_dialog is None:  # Creates a dialog only the first time advanced import is needed.
@@ -327,8 +348,8 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
         for path in self.recent_measurement_images:  # Removes chart files from the previous published comparison.
             try:
                 Path(path).unlink(missing_ok=True)  # Cleans only temporary copies created by this app session.
-            except OSError:
-                LOGGER.debug("Could not remove temporary measurement image %s", path, exc_info=True)  # Leaves cleanup failures non-fatal.
+            except OSError:  # Continues if a temporary chart could not be removed.
+                continue  # Lets the remaining chart files be processed.
         self.recent_measurement_images = []  # Starts a fresh visual context for the new comparison.
         folder = Path(self.measurement_context_dir.name)  # Uses the private temporary directory created for this application instance.
         for index, image in enumerate(images or [], start=1):  # Saves the visible scientific plots for the local vision model.
@@ -360,11 +381,11 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
         self._add_message("assistant", text)  # Shows the chosen target, measured values, and comparable differences.
         for image in images:  # Keeps color swatches and other non-chart visuals in their existing presentation.
             self.chat.add_image(image)  # Embeds the supporting image in the conversation.
-        for title, image in chart_previews or []:  # Publishes scientific figures as compact clickable previews.
+        for title, image, figure in chart_previews or []:  # Publishes clickable previews of the selected figures.
             self.chat.add_image(
                 image, preview=True, title=title,
-                on_open=lambda chart=image, chart_title=title: self.open_chart_window(chart_title, chart),
-            )  # Opens the original full-resolution chart without enlarging the chat transcript itself.
+                on_open=lambda chart=figure, chart_title=title: self.open_chart_window(chart_title, chart),
+            )  # Redraws the chart in the expanded window using the original figure.
         self.chat.scroll_to_bottom()  # Makes the published comparison immediately visible.
 
     def start_measurement(self, mode, option, samples, settings, source):  # Schedules a local chart, conversion, or color preview.
@@ -410,9 +431,9 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
                     flag = " · gamut clipped" if display.clipped else ""  # Notes when a displayable approximation was needed.
                     lines.append(f"{name} · {display.hex}{flag} · {origin}")  # Includes the full sample name and copyable HEX.
                 text = "\n".join(lines)  # Prepares the swatch captions and source data for the transcript.
-            self.events.put(("measurement", (text, images)))  # Sends the complete local result to the UI thread.
+            chart_title = option if mode == "Chart" else None  # Marks standalone charts as expandable in Chat.
+            self.events.put(("measurement", (text, images, chart_title)))  # Sends the complete local result to the UI thread.
         except Exception as error:  # Keeps the chat usable after a bad file, data selection, or install.
-            LOGGER.exception("Could not process the measurements")  # Logs the underlying exception for troubleshooting.
             self.events.put(("error", f"Could not process the measurements.\n\n{error}"))  # Shows the explanation in the conversation.
 
     def new_session(self):  # Resets Ollama's conversation and clears the transcript and images.
@@ -477,7 +498,6 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
                 self.events.put(("text", part))  # Queues each fragment without touching Tk widgets.
             self.events.put(("done", (sources, casual)))  # Signals completion and passes the source names to the UI.
         except Exception as error:  # Handles connection, read, or model response failures.
-            LOGGER.exception("Could not complete the response")  # Logs the exception with its traceback.
             self.events.put(("error", ollama_error_message(error)))  # Explains refused connections and other failures in the chat.
 
     def _poll_events(self):  # Handles worker results in Tkinter and batches text to reduce flicker.
@@ -501,10 +521,16 @@ class ColorScienceApp:  # Manages the window, conversation, and events from docu
             elif kind == "visual":  # Handles a successful local figure search.
                 self._show_image(payload)  # Embeds the image and cites its PDF page.
             elif kind == "measurement":  # Receives a finished local calculation.
-                text, images = payload  # Separates the caption or conversion text from its visual panels.
+                text, images, chart_title = payload  # Reads the caption, visual panels, and optional standalone chart title.
                 self._display_answer(text)  # Replaces the progress message with the result.
                 for image in images:  # Inserts each chart or group of color swatches.
-                    self.chat.add_image(image)  # Shows the actual graphic inside the conversation.
+                    if chart_title is None:  # Keeps swatches in their usual presentation.
+                        self.chat.add_image(image)  # Shows the rendered colors in Chat.
+                    else:  # Makes charts created from Chat's import dialog expandable as well.
+                        self.chat.add_image(
+                            image, preview=True, title=chart_title,  # Displays the chart as a named preview.
+                            on_open=lambda chart=image, title=chart_title: self.open_chart_window(title, chart),  # Opens the source chart at a larger size.
+                        )  # Keeps the chart in the conversation.
             else:  # Handles an error reported by the worker.
                 self._display_answer(payload)  # Replaces the temporary reply with the error.
             self._set_busy(False)  # Re-enables sending and starting a new session.
@@ -827,9 +853,8 @@ class MeasurementDialog(tk.Toplevel):  # Lets the user map columns, select sampl
             self.app.start_measurement(mode, option, selected, settings, source)  # Runs the requested action without a model call.
 
 
-def main():  # Configures logging, opens the window, and runs the Tkinter event loop.
+def main():  # Opens the window and runs the Tkinter event loop.
     enable_windows_dpi()  # Configures DPI scaling before creating any Tk widgets.
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")  # Sends diagnostic messages to the terminal.
     root = tk.Tk()  # Creates the application's single root window.
     ColorScienceApp(root)  # Builds the interface and connects it to Ollama.
     root.mainloop()  # Processes keyboard, mouse, and reply events.

@@ -22,11 +22,14 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="ai_agent_module.py" />
+    <Compile Include="chat_view.py" />
     <Compile Include="color_agent_main.py" />
     <Compile Include="color_rendering.py" />
     <Compile Include="color_spaces.py" />
     <Compile Include="local_references.py" />
     <Compile Include="measurement_charts.py" />
+    <Compile Include="measurement_comparison.py" />
+    <Compile Include="measurement_workspace.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".color_agent_cache\" />
@@ -68,6 +71,7 @@
     <Content Include=".vs\color_agent_main\CopilotIndices\18.7.1253.33689\SemanticSymbols.db" />
     <Content Include=".vs\color_agent_main\CopilotIndices\18.7.1253.33689\SemanticSymbols.db-shm" />
     <Content Include=".vs\color_agent_main\CopilotIndices\18.7.1253.33689\SemanticSymbols.db-wal" />
+    <Content Include="color_agent.log" />
     <Content Include="color_agent_main.slnx" />
     <Content Include="Images\capabilities.jpg" />
     <Content Include="Images\header.jpg" />

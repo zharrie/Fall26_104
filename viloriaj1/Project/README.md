@@ -1,4 +1,4 @@
-Jeimy and Lasya
+Jeimy
 
 
 

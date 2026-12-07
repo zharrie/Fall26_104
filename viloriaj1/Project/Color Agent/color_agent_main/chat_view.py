@@ -213,8 +213,8 @@ class ChatView(tk.Frame):  # Arranges chat bubbles and images in a single scroll
 
     def _fit_image(self, original, label):  # Fits the image to the conversation without distorting its proportions.
         preview = getattr(label, "preview", False)  # Uses smaller limits only for measurement chart previews.
-        width = min(430 if preview else 620, max(32, self.viewport.winfo_width() - 75))  # Keeps chart previews compact while preserving larger PDF and swatch images.
-        height = min(255 if preview else 480, max(100, self.viewport.winfo_height() - 90))  # Leaves room for conversation text around a preview.
+        width = min(650 if preview else 620, max(32, self.viewport.winfo_width() - (93 if preview else 75)))  # Fits charts within the row and preview card padding.
+        height = min(410 if preview else 480, max(180 if preview else 100, self.viewport.winfo_height() - 85))  # Gives chart previews room for readable axes and legends.
         fit = (width, height)  # Identifies the size used to create this image copy.
         if getattr(label, "fit", None) == fit:  # Avoids scaling the same image again for an unchanged viewport.
             return  # Keeps the photo already attached to the label.
