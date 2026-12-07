@@ -1,0 +1,18 @@
+{
+    "MAT101": {
+        "description": "This topic covers foundational mathematical concepts including algebraic manipulation, equations, and problem-solving.",
+        "recommended_practice": "Practice solving equations and complete mixed algebra problems."
+    },
+    "PHY102": {
+        "description": "This topic introduces fundamental physics concepts, calculations, and interpretation of physical relationships.",
+        "recommended_practice": "Review formulas and complete several calculation-based practice problems."
+    },
+    "CSC101": {
+        "description": "This topic covers introductory programming concepts including variables, conditionals, loops, functions, and data structures.",
+        "recommended_practice": "Write short programs using each major programming concept."
+    },
+    "ENG101": {
+        "description": "This topic develops academic reading, writing, organization, and evidence-based communication.",
+        "recommended_practice": "Practice constructing clear paragraphs and revising written responses."
+    }
+}
