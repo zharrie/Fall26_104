@@ -1,0 +1,4 @@
+item_id,type,title,author,genre,page_count,issue_number,run_time,available
+1001,Book,The Hobbit, J.R.R. Tolkien,Fantasy,310,,,True
+1002,Magazine,National Geographic,Various,Science,,25,,True
+1003,DVD,Finding Nemo, Andrew Stanton,Animation,,,100,True

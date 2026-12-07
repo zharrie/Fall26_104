@@ -1,0 +1,48 @@
+IN-CLASS EXERCISES
+  14.1  Trace by hand - what does mystery(4) print?
+              def mystery(n):
+                  if n <= 0:
+                      print("done")
+                  else:
+                      print(n)
+                      mystery(n - 2)
+
+
+4 <= 0
+print -> 4
+4-2 = 2
+2<= 0
+print -> 2
+2-2 = 0
+
+0 <= 0
+print -> 0
+0-2 = -2
+-2<=0 terminate
+
+
+4 2 0 done
+
+
+
+
+def find_name(names, target, index=0):
+    if index == len(names):
+        return -1
+    if names[index] == target:
+        return index
+    return find_name(names, target, index + 1)
+
+attendees = ["Mary", "Michael", "Hugo", "Carlo"]
+position = find_name(attendees, "Hugo")
+print("Hugo's position: ", position)
+
+
+Mary = 0
+Michael = 1
+Hugo = 2
+Carlo = 3
+
+len(names) = 4
+index = 0
+ hugo's position: 2
