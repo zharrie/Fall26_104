@@ -17,18 +17,28 @@ def build_context(records, id_field="id"):
     blocks, used = [], 0
     for record in records:
         source_id = record.get(id_field, "?")
-        block = f"[Source {source_id}] {json.dumps(record, default=str)}"
+        fields = []
+        for key, value in record.items():
+            fields.append(f"{key}: {value}")
+        block = f"[Source {source_id}] " + ", ".join(fields)
+
         if used + len(block) > MAX_CONTENT_CHARS:
             break
+
         blocks.append(block)
         used += len(block)
-    return chr(10).join(blocks)
+    return "\n".join(blocks)
 
 def offline_answer(question, records, id_field="id"):
     """Deterministic fallback so the feature still works with no model."""
     lines = ["[offline mode - local AI model not available]",
              f"Question: {question}",
              f"{len(records)} matching local record(s):"]
-    lines += [f"   - [{r.get(id_field, chr(63))}] {json.dumps(r,default=str)[:150]}"
-              for r in records]
-    return chr(10).join(lines)
+
+    for record in records:
+        lines.append(
+            f"- [{record.get(id_field, "?")}] "
+            f"{record.get("title", "Unknown")}"
+        )
+    
+    return "\n".join(lines)

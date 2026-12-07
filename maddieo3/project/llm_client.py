@@ -1,4 +1,5 @@
 from urllib import error, request
+import json
 
 HOST, MODEL, TIMEOUT = "http://localhost:11434", "qwen3:1.7b", 180
 
