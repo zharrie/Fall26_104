@@ -23,6 +23,10 @@
   <ItemGroup>
     <Compile Include="ai_agent_module.py" />
     <Compile Include="color_agent_main.py" />
+    <Compile Include="color_rendering.py" />
+    <Compile Include="color_spaces.py" />
+    <Compile Include="local_references.py" />
+    <Compile Include="measurement_charts.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".color_agent_cache\" />
@@ -41,6 +45,7 @@
     <Folder Include=".vs\color_agent_main\CopilotIndices\" />
     <Folder Include=".vs\color_agent_main\CopilotIndices\18.11.1093.4562\" />
     <Folder Include=".vs\color_agent_main\CopilotIndices\18.7.1253.33689\" />
+    <Folder Include="Images\" />
     <Folder Include="_image_cache\" />
     <Folder Include="__pycache__\" />
   </ItemGroup>
@@ -64,6 +69,11 @@
     <Content Include=".vs\color_agent_main\CopilotIndices\18.7.1253.33689\SemanticSymbols.db-shm" />
     <Content Include=".vs\color_agent_main\CopilotIndices\18.7.1253.33689\SemanticSymbols.db-wal" />
     <Content Include="color_agent_main.slnx" />
+    <Content Include="Images\capabilities.jpg" />
+    <Content Include="Images\header.jpg" />
+    <Content Include="Images\robot.png" />
+    <Content Include="Images\scientist.jpg" />
+    <Content Include="Images\sidebar.jpg" />
     <Content Include="__pycache__\ai_agent_module.cpython-314.pyc" />
     <Content Include="__pycache__\color_agent_main.cpython-314.pyc" />
   </ItemGroup>
