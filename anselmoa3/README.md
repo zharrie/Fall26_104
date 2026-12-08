@@ -1,0 +1,1 @@
+This project is supposed to be a grading system that divides students into two catagories: Undergraduate and Graduate. It determines the overall grade of the student based off of their class averages, as well as where their weakesnesses are in their academic results.
