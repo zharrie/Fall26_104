@@ -4,10 +4,10 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import csv
 
-# path to data folder
+# path to data folder containing catalog csv files
 DATA = Path(__file__).parent / "data"
 
-# load catalog data from CSV file
+# load catalog data from CSV file into a dictionary
 def load_catalog(filename="catalog.csv"):
     file_path = DATA / filename
     catalog = {}
@@ -17,17 +17,17 @@ def load_catalog(filename="catalog.csv"):
         with open(file_path, "r", newline="", encoding="utf-8") as handle:
             reader = csv.DictReader(handle)
             
-            # process each row from csv
+            # process each catalog item from csv file
             for row in reader:
-                # convert item_id to int
+                # convert item_id from string -> int for easier lookup
                 item_id = int(row["item_id"])
                 
                 row["item_id"] = item_id
 
-                # convert available field to Bool
+                # convert available status from csv text -> Bool
                 row["available"] = row["available"].strip().lower() == "true"
 
-                # convert item_specific fields -> ints
+                # convert item_specific values -> ints based on item type
                 if row["type"] == "Book":
                     row["page_count"] = int(row["page_count"])
                 elif row["type"] == "Magazine":
@@ -35,30 +35,30 @@ def load_catalog(filename="catalog.csv"):
                 elif row["type"] == "DVD":
                     row["runtime"] = int(row["runtime"])
 
-                # store item in catalog dict
+                # store processed item using item_id as dictionary key
                 catalog[item_id] = row
             
             return catalog
 
-    # missing file
+    # return empty catalog if file doesn't exist
     except FileNotFoundError:
         print("Catalog file not found.")
         return {}
 
-    # invalid file data
+    # return empty catalog if csv data is distorted
     except (ValueError, KeyError, TypeError):
         print("Invalid data found in CSV file.")
         return {}
 
 
-# save catalog data to CSV file
+# save catalog data from memory back to CSV file
 def save_catalog(catalog, filename="catalog.csv"):
     file_path = DATA / filename
 
-    # crate data folder if it doesn't exist
+    # create data directory if it doesn't exist already
     DATA.mkdir(parents=True, exist_ok=True)
 
-    # define csv column order
+    # define order of columns written to csv file
     fieldnames = [
         "item_id",
         "type",
@@ -75,10 +75,10 @@ def save_catalog(catalog, filename="catalog.csv"):
     try:
         with open(file_path, "w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=fieldnames)
-            # write column header
+            # write csv column header
             writer.writeheader()
 
-            # write each catalog item
+            # write each catalog item as row in csv file
             for item in catalog.values():
                 writer.writerow(
                     {
@@ -95,19 +95,19 @@ def save_catalog(catalog, filename="catalog.csv"):
                     }
                 )
             print("Catalog saved successfully.")
-    # file writing errors
+    # handles when error occurs while saving catalog
     except OSError:
         print("Could not save catalog.")
 
-# item cannot be found
+# custom exception, raised when item cannot be found
 class ItemNotFoundError(Exception):
     pass
 
-# item is already checked out
+# custom exception, raised when item is already checked out
 class ItemAlreadyBorrowedError(Exception):
     pass
 
-# raised when an overdue item is detected
+# custom exception, raised when an overdue item is detected
 class OverdueItemError(Exception):
     pass
 
@@ -124,15 +124,15 @@ def search_catalog(catalog, search_term):
     """Search for items in the catalog by title or author."""
     results = []
 
-    # makes search case-insensitive
+    # convert search term to lowercase for case-insensitive matching
     search_term_lower = search_term.lower()
 
-    # check each item in catalog
+    # check each item in catalog for matching title/author
     for item in catalog.values():
         if (search_term_lower in item["title"].lower()) or (search_term_lower in item["author"].lower()):
             results.append(item)
 
-    # no matches found
+    # raised if no matches found
     if not results:
         raise ItemNotFoundError("No matching items found.")
 
@@ -142,7 +142,7 @@ def search_catalog(catalog, search_term):
 #add overdue flag function
     #duedate > currentdate -> overdue
 
-# calculate due date using item's loan period
+# calculate due date using item's assigned loan period
 def calculate_due_date(item):
     """Calculate the due date based on the loan period."""
     
@@ -151,7 +151,7 @@ def calculate_due_date(item):
     due_date = current_date + timedelta(days=loan_period)
     return due_date.strftime("%Y-%m-%d")
 
-# check if due date has passed
+# check if current date is past the due date
 def is_overdue(due_date):
     """Check if the item is overdue."""
     current_date = datetime.today()
@@ -167,30 +167,30 @@ def is_overdue(due_date):
 def checkout_item(member, catalog, item_id):
     """Check out an item for a member."""
 
-    # check if item exists
+    # check if item exists in catalog
     if item_id not in catalog:
         raise ItemNotFoundError("Item not found in catalog.")
 
     item = catalog[item_id]
 
-    # check if items available
+    # check if items available for checkout
     if not item["available"]:
         raise ItemAlreadyBorrowedError("Item is already borrowed.")
 
-    # calculate due date
+    # calculate due date for checkout
     due_date = calculate_due_date(item)
 
-    # add checkout record
+    # mark item as unavailable while its checked out
     item["available"] = False
 
-    # create checkout record
+    # store checkout info in members borriwing history
     member["borrowing_history"].append({
         "item_id": item_id,
         "due_date": due_date
     })
 
 
-    # save changes
+    # save changes to catalog csv file
     save_catalog(catalog)
 
     print(f"{item['title']} checked out successfully")
@@ -200,13 +200,13 @@ def checkout_item(member, catalog, item_id):
 # check in item to catalog
 def checkin_item(member, catalog, item_id):
     """Check in an item for a member."""
-    # check if item exists
+    # check if item exists in catalog
     if item_id not in catalog:
         raise ItemNotFoundError("Item not found in catalog.")
 
     item = catalog[item_id]
 
-    # check if overdue
+    # check if borrowed item is overdue
     for borrowed in member["borrowing_history"]:
         if borrowed["item_id"] == item_id:
             due_date = borrowed["due_date"]
@@ -214,20 +214,20 @@ def checkin_item(member, catalog, item_id):
                 raise OverdueItemError(f"Item is overdue. Due date was {due_date}.")
             break
 
-    # item is already available
+    # prevent check-in if item is already available in catalog csv file
     if item["available"]:
         raise ItemAlreadyBorrowedError("Item is not currently borrowed.")
 
-    # mark item available
+    # mark item available after check in
     item["available"] = True
 
-    # remove borrowing record
+    # remove item from members active borrowing history
     member["borrowing_history"] = [record for record in member["borrowing_history"] if record["item_id"] != item_id]
     save_catalog(catalog)
 
     print(f"{item['title']} checked in successfully")
 
-# check whether member has overdue items
+# check all active loans for overdue items
 def check_member_overdues(member):
     """Check if a member has any overdue items."""
     overdue_items = []
