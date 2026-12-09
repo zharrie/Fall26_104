@@ -1,0 +1,25 @@
+[
+  {
+    "type": "electronic",
+    "sku": "SKU-101",
+    "name": "Wireless Mouse",
+    "price": 25.0,
+    "supplier_code": "SUP-01",
+    "warranty_months": 2
+  },
+  {
+    "type": "perishable",
+    "sku": "SKU-202",
+    "name": "Organic Milk",
+    "price": 4.5,
+    "supplier_code": "SUP-02",
+    "exp_date": "2026-11-15"
+  },
+  {
+    "type": "standard",
+    "sku": "SKU-303",
+    "name": "A4 Copier Paper",
+    "price": 12.0,
+    "supplier_code": "SUP-03"
+  }
+]
