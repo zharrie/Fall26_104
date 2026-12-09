@@ -1,6 +1,7 @@
 from llm_client import generate, LLMUavailable 
 from rag import retrieve, build_context, offline_response
 import ollama
+# testing
 
 def ask_assistant(question, recipes):
     records = [r.to_dict() for r in recipes]
