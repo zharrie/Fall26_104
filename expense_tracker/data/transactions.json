@@ -1,0 +1,146 @@
+[
+  {
+    "txn_id": "TXN-001",
+    "type": "income",
+    "date": "2026-02-02",
+    "amount": "450.00",
+    "category": "Paycheck",
+    "description": "Campus job paycheck"
+  },
+  {
+    "txn_id": "TXN-002",
+    "type": "expense",
+    "date": "2026-02-04",
+    "amount": "55.00",
+    "category": "Food",
+    "description": "Groceries"
+  },
+  {
+    "txn_id": "TXN-003",
+    "type": "expense",
+    "date": "2026-02-06",
+    "amount": "25.00",
+    "category": "Transportation",
+    "description": "Train fare"
+  },
+  {
+    "txn_id": "TXN-004",
+    "type": "expense",
+    "date": "2026-02-09",
+    "amount": "20.00",
+    "category": "Food",
+    "description": "Lunch on campus"
+  },
+  {
+    "txn_id": "TXN-005",
+    "type": "expense",
+    "date": "2026-02-12",
+    "amount": "30.00",
+    "category": "School",
+    "description": "Notebook and supplies"
+  },
+  {
+    "txn_id": "TXN-006",
+    "type": "expense",
+    "date": "2026-02-17",
+    "amount": "45.00",
+    "category": "Food",
+    "description": "Groceries"
+  },
+  {
+    "txn_id": "TXN-007",
+    "type": "expense",
+    "date": "2026-02-23",
+    "amount": "19.00",
+    "category": "Entertainment",
+    "description": "Movie ticket"
+  },
+  {
+    "txn_id": "TXN-008",
+    "type": "income",
+    "date": "2026-03-02",
+    "amount": "450.00",
+    "category": "Paycheck",
+    "description": "Campus job paycheck"
+  },
+  {
+    "txn_id": "TXN-009",
+    "type": "expense",
+    "date": "2026-03-05",
+    "amount": "65.00",
+    "category": "Food",
+    "description": "Groceries"
+  },
+  {
+    "txn_id": "TXN-010",
+    "type": "expense",
+    "date": "2026-03-07",
+    "amount": "35.00",
+    "category": "Transportation",
+    "description": "Gas"
+  },
+  {
+    "txn_id": "TXN-011",
+    "type": "expense",
+    "date": "2026-03-10",
+    "amount": "25.00",
+    "category": "Food",
+    "description": "Lunch on campus"
+  },
+  {
+    "txn_id": "TXN-012",
+    "type": "expense",
+    "date": "2026-03-14",
+    "amount": "20.00",
+    "category": "School",
+    "description": "Printing and supplies"
+  },
+  {
+    "txn_id": "TXN-013",
+    "type": "expense",
+    "date": "2026-03-18",
+    "amount": "60.00",
+    "category": "Food",
+    "description": "Groceries"
+  },
+  {
+    "txn_id": "TXN-014",
+    "type": "expense",
+    "date": "2026-03-22",
+    "amount": "25.00",
+    "category": "Entertainment",
+    "description": "Basketball game ticket"
+  },
+  {
+    "txn_id": "TXN-015",
+    "type": "expense",
+    "date": "2026-03-26",
+    "amount": "30.00",
+    "category": "Transportation",
+    "description": "Train fare"
+  },
+  {
+    "txn_id": "TXN-016",
+    "type": "expense",
+    "date": "2026-03-27",
+    "amount": "25.00",
+    "category": "Food",
+    "description": "Test Groceries"
+  },
+  {
+    "txn_id": "TXN-017",
+    "type": "income",
+    "date": "2026-03-15",
+    "amount": "20",
+    "category": "0",
+    "description": "house"
+  },
+  {
+    "txn_id": "TXN-018",
+    "type": "income",
+    "date": "2026-12-01",
+    "amount": "500",
+    "category": "groceries",
+    "description": "$500"
+  }
+]

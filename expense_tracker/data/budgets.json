@@ -1,0 +1,27 @@
+[
+  {
+    "month": "2026-02",
+    "category": "Food",
+    "limit": "180.00"
+  },
+  {
+    "month": "2026-03",
+    "category": "Food",
+    "limit": "200.00"
+  },
+  {
+    "month": "2026-03",
+    "category": "Transportation",
+    "limit": "80.00"
+  },
+  {
+    "month": "2026-03",
+    "category": "Entertainment",
+    "limit": "50.00"
+  },
+  {
+    "month": "2026-03",
+    "category": "School",
+    "limit": "60.00"
+  }
+]
