@@ -68,7 +68,7 @@ def update_loan_file(loan):
         # write loan record as new row in csv file
         writer.writerow(loan)
 
-
+# load all members from members.csv into dictionary keyed by member_id
 def load_members(filename="members.csv"):
     members = {}
 
@@ -89,7 +89,7 @@ def load_members(filename="members.csv"):
 
     return members
 
-
+# load loan records from loan.csv and attach to matching member objs
 def load_loans(members, filename="loans.csv"):
     try:
         with open(filename, newline="", encoding="utf-8") as file:
