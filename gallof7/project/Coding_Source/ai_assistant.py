@@ -8,7 +8,7 @@ def ask(question, items):
     if question.strip() == "":                # nothing typed
         return "Please enter a question.", []
 
-    found = rag.retrieve(question, items)     # step 1: Python finds the tracks
+    found = rag.retrieve(question, items)     # Python finds the tracks
     if len(found) == 0:                       # nothing matched, so the AI is never called
         return "Nothing in your library matches that, so I can't answer.", []
 
@@ -18,7 +18,7 @@ def ask(question, items):
     except llm_client.LLMUnavailable as error:
         print("[warning]", error, "- using the offline summary")
         return rag.offline_answer(question, found), found
-        cleaned_lines = []                        # remove any "Sources used" line the model wrote
+    cleaned_lines = []                        # remove any "Sources used" line the model wrote
     for line in answer.split("\n"):
         if not line.strip().lower().startswith("sources used"):
             cleaned_lines.append(line)

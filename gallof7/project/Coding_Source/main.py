@@ -19,7 +19,7 @@ def show_menu():  #def to the user interface. What the user will interact with.
     print("8. Save and quit")
 
 
-# this function clears if someone writes nothing.
+# this function clears the response is nothing or ""
 def ask_text(question):
     while True:
         answer = input(question).strip()
@@ -48,7 +48,7 @@ def ask_length():
         try:
             minutes = int(parts[0])
             seconds = int(parts[1])
-        except ValueError:
+        except ValueError: #prevents a stop by error
             print("Please use numbers, like 3:45.")
             continue
         if seconds > 59 or minutes < 0 or minutes * 60 + seconds == 0:
@@ -187,6 +187,4 @@ def main():
             print("Please choose a number from 1 to 8.")
 
 
-if __name__ == "__main__":
-    main()
 

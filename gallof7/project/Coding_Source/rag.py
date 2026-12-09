@@ -6,10 +6,10 @@ STOPWORDS = {"the", "and", "for", "with", "what", "which", "how", "are", "from",
              "want", "need", "something", "any", "good", "best"}
 
 
-# Turns text into a set of useful lowercase words
+# Turns text into a set of useful lowercase words, SONG = should work
 def get_words(text):
     text = str(text).lower()
-    for mark in ".,?!:;()[]'\"-&/":           # replace punctuation with spaces
+    for mark in ".,?!:;()[]'\"-&/":  #cases will still work!         # replace punctuation with spaces
         text = text.replace(mark, " ")
     words = set()
     for word in text.split():

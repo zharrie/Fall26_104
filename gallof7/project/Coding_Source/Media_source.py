@@ -1,4 +1,4 @@
-def media_duration(value):  #the math operator to convert raw seconds into mins:secs
+def media_duration(value):  #the math operator to convert min:sec into raw seconds
     text= str(value)
     if ":" in text:
         minutes, seconds = text.split(":")
@@ -8,22 +8,22 @@ def media_duration(value):  #the math operator to convert raw seconds into mins:
 class Media_type: #The parent class, for song and podcast to inherient from 
     kind = "item"
 
-    def __init__(self, track_id, title, duration, play_count=0, tags=None):
+    def __init__(self, track_id, title, duration, play_count=0, tags=None):  #parameters for songs
         self.track_id=track_id
         self.title= title
         self.duration= media_duration(duration)
         self.play_count= play_count
         self.tags= tags or []
 
-    def duration_text(self):
+    def duration_text(self): #converts seconds into min:secs
         minutes, seconds = divmod(self.duration,60)
         return f"{minutes}:{seconds:02d}"
 
     def display(self):
-        return f"[{self.track_id}] {self.title} ({self.duration_text()})"
+        return f"[{self.track_id}] {self.title} ({self.duration_text()})" #allow for display for a selected song
     
 
-    def to_dict(self):
+    def to_dict(self):  #Dict of song(self) to type. Only because JSON can't save info/objects which is weird
         data=dict(vars(self))
         data["type"] = self.kind
         return data
@@ -56,11 +56,3 @@ class podcast(Media_type):# inherited from Media_type + adding podcast parameter
         return(f"[{self.track_id}] {self.show} - Ep. {self.episode}:" 
                f"{self.title} ({self.duration_text()})")
 
-if __name__ == "__main__":
-    s = Song("T-001", "Sunrise", "3:45", "Nova", "Dawn", "pop", 2019, tags=["upbeat"])
-    p = podcast("T-002", "Why Sleep Matters", 1800, "Brain Talk", 12, "Sam Lee")
-    print(s.display())
-    print(p.display())
-    print(s.to_dict())
-
-    
