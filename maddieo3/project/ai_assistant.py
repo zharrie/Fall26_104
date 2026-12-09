@@ -1,6 +1,7 @@
-import llm_client, rag
+import llm_client
+import rag
 
-def ask(question, records, id_field="id", k=4):
+def ask(question, records, id_field="item_id", k=k):
     """return (answer_text, retrieved_records). Never raises."""
     if not question or not question.strip():
         return "Please enter a question.", []

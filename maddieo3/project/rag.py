@@ -1,15 +1,13 @@
 import json
 import re
 
-
 STOPWORDS = {"the","and","for","with","what","which","how","are","from","that",
-"this","show","list","give","find","tell","please","about","have"}
-
+                "this","show","list","give","find","tell","please","about","have"}
 
 def terms(value):
+    """Return a set of normalized words from the input value."""
     words = re.findall(r"[a-z0-9]+", str(value).lower())
     return {w for w in words if len(w) > 2 and w not in STOPWORDS}
-
 
 def search_text(record):
     # Values only - never the field names. Otherwise a question containing
@@ -17,7 +15,6 @@ def search_text(record):
     if isinstance(record, dict):
         return " ".join(json.dumps(v, default=str) for v in record.values())
     return json.dumps(record, default=str)
-
 
 def retrieve(question, records, k=4):
     '''Return the k records with the most keyword overlap. O(n) per question.'''
@@ -27,8 +24,22 @@ def retrieve(question, records, k=4):
     scored.sort(key=lambda pair: pair[0], reverse=True)
     return [record for _score, record in scored[:k]]
 
+"""
+RAG: Retrieval Augmented Generation
 
-MAX_CONTENT_CHARS = 4000 
+Generate a prompt for a question answering model based on a set of records. 
+The prompt includes the question, a set of rules, and a context built from the records.
+
+
+Question: {question}
+    - Sources: User input from GUI/CMD
+
+Rules:
+    - Sources: Predefined and included in the prompt template
+
+Context: Built from the records, up to a maximum character limit.
+
+"""
 
 PROMPT_TEMPLATE = """You answer questionsb for a Python class project.
 
@@ -43,9 +54,16 @@ Sources:
 {context}
 """
 
-source_id_field = "item_id"
+# Controls:
+MAX_CONTENT_CHARS = 4000        # Maximum number of characters to include in the context string.
+source_id_field = "item_id"     # Source ID field as defined in page 14, table 1 "Source ID field"
 
-def build_context(records, id_field = source_id_field):
+"""
+item_id field utilized as unique identifier for each record.
+"""
+
+# Generate: Build a context string from the records, up to the max character limit.
+def build_context(records, id_field=source_id_field):
     blocks, used = [], 0
     for record in records:
         source_id = record.get(id_field, "?")
@@ -61,7 +79,8 @@ def build_context(records, id_field = source_id_field):
         used += len(block)
     return "\n".join(blocks)
 
-def offline_answer(question, records, id_field = source_id_field):
+# Defining a fallback function for offline mode when the local AI model is not available.
+def offline_answer(question, records, id_field=source_id_field):
     """Deterministic fallback so the feature still works with no model."""
     lines = ["[offline mode - local AI model not available]",
              f"Question: {question}",
@@ -74,5 +93,3 @@ def offline_answer(question, records, id_field = source_id_field):
         )
     
     return "\n".join(lines)
-
-# add code from page 6 of project
