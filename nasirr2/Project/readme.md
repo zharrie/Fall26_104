@@ -107,3 +107,7 @@ pip install -r requirements.txt
 # Run the CLI application
 python main.py
 ```
+
+## License
+
+Copyright © 2026 Rayan Nasir. All rights reserved.
