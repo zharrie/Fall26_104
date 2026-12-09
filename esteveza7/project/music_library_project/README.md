@@ -1,4 +1,4 @@
-# Music Library Organizer — Complete Beginner's Guide
+# Music Library Organizer 
 
 This document explains the purpose of this project, how to start it, what each
 file contains, how the code pieces work together, and what the program does
