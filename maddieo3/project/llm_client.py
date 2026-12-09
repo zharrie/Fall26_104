@@ -13,7 +13,7 @@ def is_available(timeout=3):
         return False
 
 def _post(path, payload, timeout):
-    req = request.Request(f"{HOST}{path}", data=json.dumps(payload).encode("utf-8"), 
+    req = request.Request(f"{HOST}/{path}", data=json.dumps(payload).encode("utf-8"), 
                           headers={"Content-Type": "application/json"})
 
     with request.urlopen(req, timeout=timeout) as response:

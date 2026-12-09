@@ -1,1 +1,1 @@
-member_id, item_id,title,checkout_date,due_date
+member_id, item_id,title,checkout_date,due_date,returned
