@@ -1,0 +1,25 @@
+item_id,type,title,author,genre,loan_period,available,page_count,issue_number,runtime
+1001,Book,The Hobbit,J.R.R. Tolkien,Fantasy,14,True,310,,
+1002,Magazine,National Geographic,Various,Science,7,True,,25,
+1003,DVD,Finding Nemo,Andrew Stanton,Animation,4,True,,,100
+1004,Book,Dune,Frank Herbert,Sci-Fi,14,True,412,,
+1005,Book,1984,George Orwell,Dystopian,14,True,328,,
+1006,Book,Pride and Prejudice,Jane Austen,Romance,14,True,279,,
+1007,Book,The Catcher in the Rye,J.D. Salinger,Fiction,14,True,234,,
+1008,Book,Sapiens,Yuval Noah Harari,History,14,True,443,,
+1009,Magazine,Time,Various,News,7,True,,142,
+1010,Magazine,The New Yorker,Various,Culture,7,True,,89,
+1011,Magazine,Wired,Various,Technology,7,True,,64,
+1012,Magazine,Scientific American,Various,Science,7,True,,310,
+1013,DVD,Inception,Christopher Nolan,Sci-Fi,4,True,,,148
+1014,DVD,The Shawshank Redemption,Frank Darabont,Drama,4,False,,,142
+1015,DVD,Spirited Away,Hayao Miyazaki,Animation,4,False,,,125
+1016,DVD,The Dark Knight,Christopher Nolan,Action,4,True,,,152
+1017,Book,To Kill a Mockingbird,Harper Lee,Fiction,14,True,281,,
+1018,Book,Atomic Habits,James Clear,Self-Help,14,True,320,,
+1019,Magazine,The Economist,Various,Economics,7,True,,512,
+1020,DVD,Parasite,Bong Joon-ho,Thriller,4,True,,,132
+1021,DVD,Interstellar,Christopher Nolan,Sci-Fi,4,True,,,169
+1022,Book,The Great Gatsby,F. Scott Fitzgerald,Fiction,14,True,180,,
+1023,Magazine,Popular Science,Various,Science,7,True,,198,
+1024,DVD,Toy Story,John Lasseter,Animation,4,True,,,81
