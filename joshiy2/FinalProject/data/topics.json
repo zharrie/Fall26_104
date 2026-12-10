@@ -1,0 +1,32 @@
+[
+  {
+    "topic_code": "CS-101",
+    "description": "Python foundations: variables, loops, functions and validation.",
+    "practice": "Trace loops, write input checks and solve five function exercises."
+  },
+  {
+    "topic_code": "MATH-101",
+    "description": "Algebra: equations, functions and graphs.",
+    "practice": "Solve linear equations and graph three functions, checking each substitution."
+  },
+  {
+    "topic_code": "ENG-101",
+    "description": "Academic writing: thesis statements, paragraphs and evidence.",
+    "practice": "Revise one paragraph and connect each claim to supporting evidence."
+  },
+  {
+    "topic_code": "STAT-201",
+    "description": "Statistics: distributions, means and probability.",
+    "practice": "Build a frequency table and explain the difference between mean and median."
+  },
+  {
+    "topic_code": "CS-202",
+    "description": "Algorithms: recursion, searching and merge sort.",
+    "practice": "Trace merge sort by hand and compare linear and binary search."
+  },
+  {
+    "topic_code": "RES-501",
+    "description": "Research methods: study design, limitations and literature review.",
+    "practice": "Compare two fictional study designs and identify their limitations."
+  }
+]
