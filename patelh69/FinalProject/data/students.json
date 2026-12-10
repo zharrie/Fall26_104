@@ -1,0 +1,418 @@
+[
+  {
+    "student_id": "S-101",
+    "name": "Avery Maple",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 60,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 71,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 82,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-102",
+    "name": "Jordan Vale",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 92,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 88,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 95,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-103",
+    "name": "Casey Brook",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 74,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 85,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 96,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-104",
+    "name": "Morgan Reed",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 58,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 65,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 82,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-105",
+    "name": "Riley Stone",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 88,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 60,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 71,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-106",
+    "name": "Taylor Finch",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 95,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 67,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 78,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-107",
+    "name": "Quinn Ash",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 63,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 74,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 85,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-108",
+    "name": "Skyler Moss",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 70,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 81,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 92,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-109",
+    "name": "Dakota Wren",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 77,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 88,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 60,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-110",
+    "name": "Cameron Lake",
+    "kind": "Undergraduate",
+    "grades": [
+      {
+        "course": "CS-101",
+        "score": 84,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "MATH-101",
+        "score": 95,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "ENG-101",
+        "score": 67,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "major": "Computer Science"
+  },
+  {
+    "student_id": "S-111",
+    "name": "Emery Birch",
+    "kind": "Graduate",
+    "grades": [
+      {
+        "course": "STAT-201",
+        "score": 91,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "CS-202",
+        "score": 63,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "RES-501",
+        "score": 74,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "thesis_topic": "Transparent learning systems"
+  },
+  {
+    "student_id": "S-112",
+    "name": "Rowan Snow",
+    "kind": "Graduate",
+    "grades": [
+      {
+        "course": "STAT-201",
+        "score": 98,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "CS-202",
+        "score": 70,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "RES-501",
+        "score": 81,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "thesis_topic": "Transparent learning systems"
+  },
+  {
+    "student_id": "S-113",
+    "name": "Parker Dawn",
+    "kind": "Graduate",
+    "grades": [
+      {
+        "course": "STAT-201",
+        "score": 66,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "CS-202",
+        "score": 77,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "RES-501",
+        "score": 88,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "thesis_topic": "Transparent learning systems"
+  },
+  {
+    "student_id": "S-114",
+    "name": "Sage Linden",
+    "kind": "Graduate",
+    "grades": [
+      {
+        "course": "STAT-201",
+        "score": 73,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "CS-202",
+        "score": 84,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "RES-501",
+        "score": 95,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "thesis_topic": "Transparent learning systems"
+  },
+  {
+    "student_id": "S-115",
+    "name": "Alex Cedar",
+    "kind": "Graduate",
+    "grades": [
+      {
+        "course": "STAT-201",
+        "score": 80,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "CS-202",
+        "score": 91,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "RES-501",
+        "score": 63,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "thesis_topic": "Transparent learning systems"
+  },
+  {
+    "student_id": "S-116",
+    "name": "Robin Cloud",
+    "kind": "Graduate",
+    "grades": [
+      {
+        "course": "STAT-201",
+        "score": 87,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "CS-202",
+        "score": 98,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      },
+      {
+        "course": "RES-501",
+        "score": 70,
+        "credits": 3,
+        "assessed_on": "2026-10-15"
+      }
+    ],
+    "thesis_topic": "Transparent learning systems"
+  }
+]
