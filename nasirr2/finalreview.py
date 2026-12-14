@@ -49,3 +49,42 @@ catalog["222"] = Book("Emma", "Austen", 1815)
 catalog["111"] = catalog["111"]._replace(year=1966)
 del catalog["222"]
 print(catalog["111"].year, "222" in catalog, len(catalog))
+#4.1
+def is_leap(year):
+    return (year%4 == 0 and year%100 != 0) or (year%400 == 0)
+print(is_leap(2000),is_leap(2028))
+#4.2
+def shipping(weight, state):
+    if weight <= 0:
+        return None
+    elif weight <= 2:
+        cost = 5.00
+    elif weight <= 10:
+        cost = 9.50
+    elif weight <= 20:
+        cost = 15.00
+    else:
+        cost = 15.00 + (weight - 20) * 1.25
+    if state in ("AK", "HI"):
+        cost += 10.00
+    return cost
+tests = [(1.5, "NJ"), (10, "NY"), (24, "HI"), (0, "NJ")]
+for weight, state in tests:
+    result = shipping(weight, state)
+    print(weight, state, "Invalid weight" if result is None else f"${result:.2f}")
+#4.3
+def classify(ch):
+    if "0" <= ch <= "9":
+        return "digit"
+    elif "a" <= ch.lower() <= "z":
+        if ch.lower() in "aeiou":
+            return "vowel"
+        return "consonant"
+    else:
+        return "other"
+
+for ch in ("E", "7", "K", "?"):
+    print(ch.lower() if ch == "K" else ch, classify(ch))
+n = 17
+print("even" if n % 2 == 0 else "odd")
+print(not 4 == 5 or 3 > 2 and 1 > 5)
