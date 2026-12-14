@@ -1,9 +1,12 @@
 import statistics
-print("Name:\t Ada Lovelace\nRole:\tProgrammer\nEmail:\tnasirr2@montclair.edu - verified") #1.1
-f = float(input("farenheit value:...")) #1.2
+from collections import namedtuple 
+#1.1
+print("Name:\t Ada Lovelace\nRole:\tProgrammer\nEmail:\tnasirr2@montclair.edu - verified")
+#1.2
+f = float(input("farenheit value:...")) 
 c=(f-32)*5/9 
 print(f"{c}degC = {f}degF")
-#fixed all bugs 1.3
+#1.3
 print("Payroll report")             # bug 1 
 wage = int("20")               # bug 2 
 raise_pct = 1.05                      # bug 3  (meant: a 5% raise) 
@@ -34,3 +37,15 @@ scores.append(95)
 del scores[2]
 print(len(scores),min(scores),max(scores),statistics.mean(scores))
 #3.2
+n = 1234567.891
+k = 45
+print(f"{n:,.2f} | {k:08b} | {k:x} | {k:05d} | {n:.3e}")
+print(int(7.99), int("101101", 2), "18" + "18", int("18") + int("18"))
+#3.3
+Book = namedtuple("Book", ["title", "author", "year"])
+catalog = {}
+catalog["111"] = Book("Dune", "Herbert", 1965)
+catalog["222"] = Book("Emma", "Austen", 1815)
+catalog["111"] = catalog["111"]._replace(year=1966)
+del catalog["222"]
+print(catalog["111"].year, "222" in catalog, len(catalog))
