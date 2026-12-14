@@ -107,7 +107,7 @@ class ReorderAssistant:
         prompt = PROMPT_TEMPLATE.format(question=clean_q, context=context)
 
         try:
-            # use_history=False keeps old source prompts from polluting later questions
+            # use_history=False stops saving prompts&responses
             answer = self.ai.ai_response(prompt=prompt, use_history=False)
         except Exception as exc:
             print(f"[WARNING] Local AI unavailable ({exc}), using offline summary.")
