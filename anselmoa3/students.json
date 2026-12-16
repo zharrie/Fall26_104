@@ -1,0 +1,43 @@
+[
+    {
+        "type": "undegraduate",
+        "name": "Alex Johnson",
+        "student_id": "S-101",
+        "major": "Computer Science",
+        "grades": [
+            {
+                "course": "CSC101:",
+                "grade": 92,
+                "date": "2026-09-10"
+            },
+            {
+                "course": "MAT101",
+                "grade": 58,
+                "date": "2026-09-15"
+            },
+            {
+                "course": "ENG101",
+                "grade": 84,
+                "date": "2026-09-20"
+            }
+        ]
+    },
+    {
+        "type": "graduate",
+        "name": "Jordan Smite",
+        "student_id": "S-102",
+        "thesis_topic": "Artificial Intelligence in Education",
+        "grades": [
+            {
+                "course": "CSC101",
+                "grade": 95,
+                "date": "2026-09-11"
+            },
+            {
+                "course": "PHY102",
+                "grade": 91,
+                "date": "2026-09-18"
+            }
+        ]
+    }
+]

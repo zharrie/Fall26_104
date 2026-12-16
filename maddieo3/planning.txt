@@ -1,0 +1,42 @@
+file structure
+
+project/
+**main.py**
+    Overview:
+        - program launch point
+    Requirements:
+        - Terminal or GUI (user defined tkinter, streamlit, dash, etc)
+        - no logic
+**init.py**
+    Overview:
+        - makes main.py executable
+    Requirements:
+        - no requirements, empty file
+**models.py**
+    Overview:
+        - initial configuration
+    Requirements:
+        - holds base (parents) and child classes
+        - base (parent) classes
+            - library item (key: libraryItem)
+                - attributes:
+                    - initialization
+        - child classes (types of immutable objects)
+            - Book (key: Book)
+                - state (available/not available)
+                - load_period - (number of days Book can be loaned)
+            - Magazine (key: Magazine)
+                - state (available/not available)
+                - load_period - (number of days Magazine can be loaned)
+            - DVD (key: DVD)
+                - state (available/not available)
+                - loan_period - (number of days DND can be loaned)
+**manager.py**
+    Overview:
+        - collection logic save/load
+    Requirements:
+        - collection logic
+        - load
+            - all books, magazines, and DVDs ("i'm looking for a book that xyz?", "Im interested in pirates")
+        - save
+            - (temp) update the state of each loanable item iff the item is loaned out

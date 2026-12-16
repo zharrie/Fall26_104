@@ -1,0 +1,17 @@
+[
+  {
+    "supplier_code": "SUP-01",
+    "name": "Global Tech Corp",
+    "lead_time": 4
+  },
+  {
+    "supplier_code": "SUP-02",
+    "name": "FreshFarms Produce",
+    "lead_time": 2
+  },
+  {
+    "supplier_code": "SUP-03",
+    "name": "OfficeParts Direct",
+    "lead_time": 5
+  }
+]
