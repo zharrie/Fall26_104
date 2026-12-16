@@ -1,0 +1,1 @@
+This Python app manages library books, magazines, DVDs, and member loans using custom search tools, error handling, and saved data files. It also includes an AI assistant that only recommends items currently in stock with their exact IDs, and tells the user right away without calling the AI if nothing matches.
