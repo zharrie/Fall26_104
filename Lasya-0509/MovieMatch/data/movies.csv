@@ -1,0 +1,31 @@
+movie_id,title,year,genre,description
+M-001,Toy Story,1995,Animation;Comedy,Toys come alive when people leave.
+M-002,Finding Nemo,2003,Animation;Adventure,A father searches the ocean for his son.
+M-003,The Matrix,1999,Science Fiction;Action,A hacker discovers a simulated reality.
+M-004,Interstellar,2014,Science Fiction;Drama,Explorers seek a new home for humanity.
+M-005,The Princess Bride,1987,Romance;Adventure;Comedy,A fairy tale of love and adventure.
+M-006,Paddington,2014,Family;Comedy,A bear finds a home in London.
+M-007,Hidden Figures,2016,Drama;History,Mathematicians help NASA reach space.
+M-008,Jurassic Park,1993,Adventure;Science Fiction,A dinosaur theme park becomes dangerous.
+M-009,Coco,2017,Animation;Family,A young musician explores his family history.
+M-010,The Martian,2015,Science Fiction;Adventure,An astronaut struggles to survive on Mars.
+M-011,The Notebook,2004,Romance;Drama,A couple faces obstacles to lasting love.
+M-012,Pride & Prejudice,2005,Romance;Drama,A young woman reevaluates her first impressions.
+M-013,Notting Hill,1999,Romance;Comedy,A bookseller meets a famous actress.
+M-014,Get Out,2017,Horror;Thriller,A visit to a girlfriend’s family turns sinister.
+M-015,A Quiet Place,2018,Horror;Thriller,A family survives by staying silent.
+M-016,The Conjuring,2013,Horror,Investigators help a family facing strange events.
+M-017,Scream,1996,Horror;Mystery,A masked killer targets teenagers.
+M-018,The Sixth Sense,1999,Thriller;Supernatural,A psychologist helps a troubled boy.
+M-019,Home Alone,1990,Comedy;Family,A boy defends his home from burglars.
+M-020,School of Rock,2003,Comedy;Music,A substitute teacher forms a rock band.
+M-021,Groundhog Day,1993,Comedy;Fantasy,A weatherman repeats the same day.
+M-022,Mean Girls,2004,Comedy,A teenager navigates high school social groups.
+M-023,The Dark Knight,2008,Action;Crime,Batman faces a dangerous criminal.
+M-024,Inception,2010,Science Fiction;Thriller,A team enters dreams to plant an idea.
+M-025,Mad Max: Fury Road,2015,Action;Adventure,Survivors flee across a desert.
+M-026,The Lion King,1994,Animation;Drama,A young lion learns to accept responsibility.
+M-027,Up,2009,Animation;Adventure,An elderly man embarks on an unusual journey.
+M-028,Inside Out,2015,Animation;Family,Emotions guide a girl through change.
+M-029,Knives Out,2019,Mystery;Comedy,A detective investigates a wealthy writer’s death.
+M-030,The Pursuit of Happyness,2006,Drama,A father works toward a better life.
